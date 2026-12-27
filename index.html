@@ -3,387 +3,288 @@
 <html lang="fi">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>FinnishGuesser</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Minecraft Guesser</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#071321;color:#f5f8ff;font-family:Arial,sans-serif}
-button,input{font:inherit}
-.app{max-width:1100px;margin:auto;padding:20px}
-header{text-align:center;padding:24px 0}
-.logo{font-size:13px;letter-spacing:5px;color:#76c6ff;font-weight:bold}
-h1{font-size:42px;margin:10px 0}
-.sub{color:#9db1c9}
-.layout{display:grid;grid-template-columns:1.15fr .85fr;gap:18px}
-.card{background:#10243a;border:1px solid #28435f;border-radius:20px;padding:22px}
-.hidden{display:none!important}
-button{border:0;border-radius:12px;padding:15px 20px;font-weight:bold;cursor:pointer}
-.startbtn{width:100%;background:#3b9bff;color:white;margin-top:18px}
-.startbtn:hover{background:#267edb}
-input{width:100%;padding:16px;border:1px solid #496785;border-radius:12px;background:#071827;color:white;outline:none}
-input:focus{border-color:#59b5ff}
-.stats{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:#b9cce0;margin-bottom:16px}
-.bar{height:9px;background:#263e59;border-radius:20px;overflow:hidden;margin-bottom:20px}
-.fill{height:100%;width:100%;background:#50b5ff;transition:width 1s linear}
-.category{font-size:12px;letter-spacing:2px;color:#7dc8ff;text-align:center;text-transform:uppercase}
-.question{text-align:center;font-size:25px;line-height:1.3;margin:17px 0 22px}
-.hint{text-align:center;color:#9eb4cc;font-size:13px;margin-bottom:18px}
-.feedback{text-align:center;min-height:60px;margin-top:15px;line-height:1.5}
-.points{font-size:25px;font-weight:bold;color:#8ce4b0}
-.mapcard h2{text-align:center;margin:0 0 5px}
-.mapinfo{text-align:center;color:#a8bed6;font-size:13px;margin-bottom:10px}
-.map{width:100%;max-width:330px;height:430px;display:block;margin:auto}
-.maplabel{fill:#b8cce1;font-size:11px}
-.mapfoot{text-align:center;color:#b6cbe0;font-size:14px}
-.mapfoot strong{color:#65c5ff}
-.results{text-align:center}
-.total{font-size:52px;font-weight:bold;color:#77caff;margin:12px}
-.resultrow{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #29415b;text-align:left;gap:10px}
-.resultrow span:last-child{font-weight:bold;color:#8ce4b0}
-.small{font-size:12px;color:#8ea7c2;text-align:center;margin-top:18px}
-@media(max-width:750px){
- .layout{grid-template-columns:1fr}
- h1{font-size:34px}
- .map{height:340px}
- .app{padding:12px}
-}
+body{margin:0;background:#172b1b;color:white;font-family:Arial,sans-serif;text-align:center}
+.screen{display:none;min-height:100vh;padding:16px}
+.active{display:block}
+h1{font-size:35px;color:#8cff65;text-shadow:3px 3px #25451d}
+h2{color:#b5ff8b}
+.panel{max-width:680px;margin:18px auto;background:#294b2b;border:5px solid #142b18;box-shadow:0 6px #101e12;padding:18px}
+button{background:#65a83e;color:white;border:3px solid #24451d;padding:13px 22px;font-weight:bold;cursor:pointer;box-shadow:0 4px #183217}
+button:active{transform:translateY(3px);box-shadow:0 1px #183217}
+input{width:100%;padding:15px;background:#e8f4dc;border:4px solid #467a35;font-size:18px;margin:12px 0;color:#172b1b}
+#question{font-size:24px;font-weight:bold;margin:20px 0}
+#timer{font-size:30px;color:#ffdf65;font-weight:bold}
+#feedback{min-height:25px;color:#ffe36a;font-weight:bold}
+.stats{display:flex;justify-content:space-around;gap:8px;flex-wrap:wrap;font-weight:bold}
+#map{margin:15px auto;max-width:350px;background:#4d813d;border:5px solid #172e18;padding:12px;position:relative}
+#mapline{height:170px;width:25px;margin:auto;background:repeating-linear-gradient(to bottom,#8cbd53 0 15px,#477b34 15px 25px);border:3px solid #294d25}
+#player{font-size:27px;position:absolute;left:calc(50% + 15px);transform:translateX(-50%);top:10px;transition:top .3s}
+#answerlist{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;margin-top:15px}
+.answer{background:#416c38;padding:7px 10px;border:2px solid #1d3d22;font-size:14px}
+.small{color:#c7e9b8;font-size:13px}
+.result{background:#416c38;margin:8px 0;padding:10px;text-align:left}
 </style>
 </head>
 <body>
-<div class="app">
-<header>
- <div class="logo">SUOMI • TIETO • HAASTE</div>
- <h1>FinnishGuesser</h1>
- <div class="sub">Kuinka harvinaisia vastauksia keksit?</div>
-</header>
 
-<div id="home" class="card">
- <h2>Tervetuloa pelaamaan!</h2>
- <p class="sub">Vastaa Suomen aiheisiin liittyviin kysymyksiin. Mitä harvinaisempi oikea vastaus, sitä enemmän pisteitä saat.</p>
- <p>7 kysymystä · 25 sekuntia per kysymys · 20 pistettä enintään per kysymys</p>
- <button class="startbtn" onclick="startGame()">ALOITA PELI</button>
- <div class="small">Lähde pohjoisesta ja etene kohti Etelä-Suomea!</div>
+<section id="home" class="screen active">
+<h1>⛏ MINECRAFT GUESSER</h1>
+<div class="panel">
+<h2>Tervetuloa!</h2>
+<p>Nimeä mahdollisimman monta Minecraftiin liittyvää asiaa.</p>
+<p>7 kysymystä per kierros</p>
+<p>25 sekuntia per kysymys</p>
+<p>Harvinaisista vastauksista enemmän pisteitä!</p>
+<button onclick="startGame()">ALOITA PELI</button>
 </div>
+</section>
 
-<div id="playing" class="layout hidden">
- <section class="card">
-  <div class="stats">
-   <span id="round">KYSYMYS 1/7</span>
-   <span id="timer">25 s</span>
-   <span id="score">0 pistettä</span>
-  </div>
-  <div class="bar"><div class="fill" id="fill"></div></div>
-  <div class="category" id="category">SUOMI</div>
-  <div class="question" id="question">Nimeä suomalainen eläin</div>
-  <div class="hint">Kirjoita yksi vastaus ja paina Vastaa</div>
-  <input id="answer" placeholder="Kirjoita vastauksesi..." autocomplete="off">
-  <button class="startbtn" onclick="submitAnswer()">VASTAA</button>
-  <div class="feedback" id="feedback"></div>
- </section>
+<section id="playing" class="screen">
+<div class="stats">
+<div>Kysymys <span id="round">1</span>/7</div>
+<div>Aika <span id="timer">25</span>s</div>
+<div>Pisteet <span id="score">0</span></div>
+</div>
+<div id="map">
+<div id="player">🧍</div>
+<div id="mapline"></div>
+<p>SUOMI-SEIKKAILU</p>
+<p id="steps">0 / 20 askelta</p>
+</div>
+<div class="panel">
+<p id="category">MINECRAFT</p>
+<div id="question">Nimeä Minecraftin palikka</div>
+<input id="answer" placeholder="Kirjoita vastaus..." autocomplete="off">
+<button onclick="submitAnswer()">VASTAA</button>
+<p id="feedback"></p>
+<p class="small">Yksi vastaus kerrallaan. Sama vastaus ei käy kahdesti.</p>
+<div id="answerlist"></div>
+</div>
+</section>
 
- <section class="card mapcard">
-  <h2>Suomen valloitus</h2>
-  <div class="mapinfo">Etene pohjoisesta etelään pisteilläsi</div>
-  <svg class="map" viewBox="0 0 240 520" role="img" aria-label="Suomen kartan tyylitelty kuva">
-   <defs>
-    <linearGradient id="land" x1="0" x2="1" y1="0" y2="1">
-     <stop offset="0%" stop-color="#347ca7"/>
-     <stop offset="100%" stop-color="#1b4c70"/>
-    </linearGradient>
-   </defs>
-   <path d="M92 12 L137 20 L151 49 L145 75 L171 100 L158 128 L176 154 L160 184 L177 210 L160 239 L174 269 L154 298 L160 330 L143 360 L151 389 L135 418 L128 448 L111 493 L88 481 L83 452 L65 429 L73 398 L54 369 L67 338 L48 310 L64 280 L45 250 L61 220 L46 190 L62 160 L55 130 L74 103 L69 76 L85 53 Z" fill="url(#land)" stroke="#82c7ef" stroke-width="3"/>
-   <path d="M111 30 L112 90 L105 150 L119 210 L105 270 L120 330 L111 390 L108 475" fill="none" stroke="#a9dcff" stroke-width="3" stroke-dasharray="6 7" opacity=".8"/>
-   <text x="150" y="52" class="maplabel">Lappi</text>
-   <text x="153" y="205" class="maplabel">Oulu</text>
-   <text x="153" y="320" class="maplabel">Keski-Suomi</text>
-   <text x="150" y="445" class="maplabel">Etelä-Suomi</text>
-   <circle id="player" cx="111" cy="30" r="10" fill="#ffe36b" stroke="#fff" stroke-width="3"/>
-   <circle id="playerGlow" cx="111" cy="30" r="17" fill="#ffe36b" opacity=".2"/>
-  </svg>
-  <div class="mapfoot">Eteneminen: <strong id="steps">0 / 14 askelta</strong></div>
-  <div class="mapfoot">Pisteet: <strong id="mapscore">0</strong></div>
- </section>
+<section id="ending" class="screen">
+<h1>KIERROS PÄÄTTYI!</h1>
+<div class="panel">
+<h2 id="finalscore"></h2>
+<p id="finalmessage"></p>
+<div id="resultslist"></div>
+<button onclick="startGame()">PELAA UUDELLEEN</button>
 </div>
-
-<div id="ending" class="card hidden">
- <div class="results">
-  <h2>Kierros valmis!</h2>
-  <div class="sub">Sait yhteensä</div>
-  <div class="total" id="finalscore">0</div>
-  <div class="sub">pistettä</div>
-  <h3 id="finalmessage">Hieno suoritus!</h3>
-  <div id="answerlist"></div>
-  <button class="startbtn" onclick="startGame()">PELAA UUDESTAAN</button>
- </div>
-</div>
-<div class="small">FINNISHGUESSER</div>
-</div>
+</section>
 
 <script>
-const data = [
-{
-cat:"Suomen kaupungit",
-q:[
-"Nimeä Suomen kaupunki","Nimeä kaupunki Lapissa","Nimeä kaupunki Itä-Suomessa",
-"Nimeä kaupunki Länsi-Suomessa","Nimeä pieni suomalainen kaupunki",
-"Nimeä rannikkokaupunki","Nimeä kaupunki Etelä-Suomessa",
-"Nimeä kaupunki Pohjois-Suomessa","Nimeä suomalainen satamakaupunki",
-"Nimeä kaupunki, jossa on vanha puukeskusta"
+const data = {
+palikat: [
+"ilma","kivi","multa","ruoholohko","kallioperä","mukulakivi","hiekka","punainen hiekka","sora","savi","graniitti","kiillotettu graniitti","dioriitti","kiillotettu dioriitti","andesiitti","kiillotettu andesiitti","liuskekivi","syväliuske","mukulasyväliuske","kiillotettu syväliuske","kalsiitti","tuffi","tippukivilohko","obsidiaani","itkevä obsidiaani","magma","netherrack","mustakivi","kullattu mustakivi","basaltti","sileä basaltti","sieluhiekka","sielumaa","end-kivi","prismariini","tumma prismariini","prismariinitiili","merilyhty","sieni","märkä sieni","lasi","värjätty lasi","hehkukivi","limalohko","hunajalohko","heinäpaali","kohdelohko","nuottipalikka","soitin","kirjahylly","kaiverrettu kirjahylly","askartelupöytä","uuni","sulatusuuni","savustin","alasin","lumouspöytä","haudutuspata","panimoteline","hiomakivi","kivileikkuri","kangaspuut","karttapöytä","nuolipöytä","sepänpöytä","tynnyri","arkku","ansarkku","ender-arkku","suppilolaatikko","majakkalohko","majakka","punakivilohko","punakivilamppu","mäntä","tahmea mäntä","tarkkailija","annostelija","pudotin","suppilo","tnt","vipu","punakivisoihdu","punakivitoistin","punakivikomparaattori","päivänvalotunnistin","koukku","rautaluukku","rautaportti","tammiovi","kuusiovi","koivuovi","viidakko-ovi","akaasiaovi","tumma tammiovi","mangroveovi","kirsikkaovi","bambuovi","karmiininpunainen ovi","vääristynyt ovi","tammiportti","kuusiportti","koivuportti","viidakkoportti","akaasiaportti","tumma tammiportti","mangroveportti","kirsikkaportti","bambuportti","tammiportaat","kuusiportaat","koivuportaat","viidakkoportaat","mukulakiviportaat","kiviportaat","tiiliportaat","hiekkakiviportaat","kvartsiportaat","mustakiviportaat","kuparilohko","hapettunut kupari","leikattu kupari","raakamalmilohko","hiilimalmi","rautamalmi","kultamalmi","kuparimalmi","timanttimalmi","smaragdimalmi","lapislasulimalmi","punakivimalmi","kvartsimalmi","muinaisromu","syväliuskerautamalmi","syväliusketimanttimalmi","syväliuskehiilimalmi","syväliuske kultamalmi","syväliuske kuparimalmi","syväliuske smaragdimalmi","syväliuske punakivimalmi","syväliuske lapislasulimalmi","valkoinen villa","oranssi villa","magenta villa","vaaleansininen villa","keltainen villa","limenvihreä villa","vaaleanpunainen villa","harmaa villa","vaaleanharmaa villa","syaani villa","violetti villa","sininen villa","ruskea villa","vihreä villa","punainen villa","musta villa","valkoinen betoni","oranssi betoni","magenta betoni","vaaleansininen betoni","keltainen betoni","limenvihreä betoni","vaaleanpunainen betoni","harmaa betoni","vaaleanharmaa betoni","syaani betoni","violetti betoni","sininen betoni","ruskea betoni","vihreä betoni","punainen betoni","musta betoni","valkoinen terrakotta","oranssi terrakotta","punainen terrakotta","sininen terrakotta","vihreä terrakotta","ruskea terrakotta","musta terrakotta","tammi lankut","kuusi lankut","koivu lankut","viidakko lankut","akaasia lankut","tumma tammi lankut","mangrove lankut","kirsikka lankut","bambulankut","karmiininpunaiset lankut","vääristyneet lankut","tammipölkky","kuusipölkky","koivupölkky","viidakkopölkky","akaasiapölkky","tummatammipölkky","mangrovepölkky","kirsikkapölkky","bambulohko","tammenlehdet","kuusenlehdet","koivunlehdet","viidakonlehdet","akaasianlehdet","tummantammenlehdet","mangrovelehdet","kirsikanlehdet","tammen taimi","kuusen taimi","koivun taimi","viidakon taimi","akaasian taimi","tummantammen taimi","kirsikan taimi","kaktus","sokeriruoko","bambu","köynnös","hehkuj äkälä","sammal","sammalmatto","atsalea","kukkiva atsalea","lumpeenlehti","meriruoho","levä","kuivattu levälohko","kurpitsa","kaiverrettu kurpitsa","lyhtykurpitsa","meloni","mehiläispesä","mehiläispönttö","hunajakenno","magneettilohko","uudelleensyntymisankkuri","ender-portaalikehys","lohikäärmeen muna","kanava"
 ],
-a:[["Helsinki",5],["Tampere",5],["Turku",5],["Oulu",5],["Espoo",5],["Vantaa",5],["Kuopio",10],["Jyväskylä",10],["Lappeenranta",10],["Joensuu",10],["Mikkeli",10],["Pori",10],["Vaasa",10],["Rovaniemi",10],["Savonlinna",15],["Kaskinen",20],["Kristiinankaupunki",20],["Uusikaarlepyy",20],["Hanko",15],["Naantali",15],["Porvoo",10]]
-},
-{
-cat:"Suomen eläimet",
-q:[
-"Nimeä Suomessa luonnonvaraisena elävä nisäkäs","Nimeä Suomen metsissä elävä eläin",
-"Nimeä Suomessa elävä petoeläin","Nimeä suomalainen yöeläin",
-"Nimeä Suomen luonnossa tavattava kasvinsyöjä","Nimeä Suomessa elävä pieni nisäkäs",
-"Nimeä Suomen luonnossa elävä eläin, jolla on turkki",
-"Nimeä suomalainen vesistöjen lähellä elävä nisäkäs",
-"Nimeä Suomen luonnonvarainen eläin","Nimeä Suomessa talvella aktiivinen eläin"
+esineet: [
+"tikku","soihtu","sielusoihtu","lyhty","sielulyhty","hiili","puuhiili","timantti","smaragdi","rautaharkko","kultaharkko","kupariharkko","netheriittiharkko","netheriittiromu","raakarauta","raakakulta","raakakupari","ametistisirpale","piikivi","lanka","sulka","nahka","jäniksennahka","jäniksenkäpälä","mustekalansäkki","hehkukalmarinsäkki","prismariinisirpale","prismariinikristalli","naupliuksenkuori","meren sydän","kolmikärki","jousi","varsijousi","nuoli","kilpi","onkivapa","sakset","piikivi ja teräs","kompassi","palautumiskompassi","kello","kaukoputki","suti","talutin","nimilappu","satula","elytra","kuolemattomuuden toteemi","enderhelmi","enderinsilmä","liekkisauva","liekkijauhe","haamun kyynel","magmavoide","limapallo","lohikäärmeen henkäys","fantomin kalvo","shulkerin kuori","netheritäh ti","luurangon kallo","hiipijän pää","zombin pää","lohikäärmeen pää","kirja","lumottu kirja","paperi","kartta","kirjoitettu kirja","raketti","musiikkilevy","vuohen torvi","kulho","ämpäri","vesiämpäri","laavaämpäri","maitoämpäri","lumijauheämpäri","aksolotliämpäri","turskaämpäri","lohiämpäri","pallokalaämpäri","trooppinen kalaämpäri","nuijapääämpäri","kaivosvaunu","arkkuvaunu","suppilovaunu","tnt-vaunu","vene","tammenvene","kuusivene","koivuvene","viidakkovene","akaasiavene","tummantammenvene","mangrovevene","kirsikkavene","bambulautta","rautainen hevospanssari","kultainen hevospanssari","timanttinen hevospanssari","nahkainen hevospanssari","susihaarniska","rautahippu","kultahippu","kirves","hak ku","lapio","kuokka","miekka","rautamiekka","kultamiekka","timanttimiekka","netheriittimiekka","kivimiekka","puumiekka","rautahakku","kultahakku","timanttihakku","netheriittihakku","kivihakku","puuhakku","rautakirves","kultakirves","timanttikirves","netheriittikirves","kivikirves","puukirves","rautalapio","kultalapio","timanttilapio","netheriittilapio","kivilapio","puulapio","rautakuokka","kultakuokka","timanttikuokka","netheriittikuokka","kivikuokka","puukuokka","kilpi","kilpikonnakypärä","nahkakypärä","rautakypärä","kultakypärä","timanttikypärä","netheriittikypärä","nahkarintapanssari","rautarintapanssari","kultarintapanssari","timanttirintapanssari","netheriittirintapanssari","nahkahousut","rautahousut","kultahousut","timanttihousut","netheriittihousut","nahkasaappaat","rautasaappaat","kultasaappaat","timanttisaappaat","netheriittisaappaat","omena","kultainen omena","lumottu kultainen omena","meloniviipale","makeat marjat","hehkumarjat","kuorohedelmä","porkkana","kultainen porkkana","peruna","uuniperuna","myrkyllinen peruna","punajuuri","punajuurikeitto","vehnä","vehnänsiemenet","leipä","keksi","kurpitsapiirakka","kakku","sienikeitto","jänispata","epäilyttävä muhennos","kuivattu levä","raaka naudanliha","pihvi","raaka possunkyljys","paistettu possunkyljys","raaka kana","paistettu kana","mätä liha","raaka lampaanliha","paistettu lampaanliha","raaka jänis","paistettu jänis","raaka turska","paistettu turska","raaka lohi","paistettu lohi","trooppinen kala","pallokala","hunajapullo","kananmuna","kilpikonnanmuna","nuuskijan muna","sokeri","ruskea sieni","punainen sieni","kurpitsansiemenet","meloninsiemenet","kaakaopavut","lumipallo","tulipallo","luu","luujauho","hämähäkin silmä","ruuti","fermentoitu hämähäkin silmä","tulilataus","enderkristalli","haarniskateline","taulu","esinekehys","hehkuva esinekehys","kukkaruukku","kello","ketju","rakennustelineet","tikkaat","kisko","sähkökisko","tunnistinkisko","aktivaattorikisko","punakivipöly","kvartsi","tiili","savipallo","kilpikonnankuori","vyötiäisen suomu","tuulenvaraus","nuija","koekammion avain","uhkaavan koekammion avain","uhkaava pullo","raskas ydin","tuulisauva"
 ],
-a:[["Hirvi",5],["Kettu",5],["Orava",5],["Karhu",10],["Susi",10],["Ilves",15],["Ahma",20],["Näätä",15],["Metsäjänis",10],["Lumikko",20],["Supikoira",15],["Liito-orava",20],["Saukko",15],["Siili",10],["Mäyrä",15],["Lepakko",15],["Poron",10],["Metso",10]]
-},
-{
-cat:"Suomen linnut",
-q:[
-"Nimeä Suomessa tavattava lintulaji","Nimeä suomalainen petolintu",
-"Nimeä Suomessa talvehtiva lintu","Nimeä suomalainen vesilintu",
-"Nimeä Suomen metsissä elävä lintu","Nimeä pieni suomalainen lintulaji",
-"Nimeä Suomessa pesivä muuttolintu","Nimeä suomalainen pöllö",
-"Nimeä Suomen luonnossa tavattava varpuslintu","Nimeä suomalainen kanalintu"
+mobit: [
+"allay","vyötiäinen","aksolotli","lepakko","mehiläinen","liekkimies","suomuturska","tuulihenkäys","kameli","kissa","luol hämähäkki","luolahämähäkki","kana","turska","lehmä","hiipijä","delfiini","aasi","hukkunut","vanha vartija","enderlohikäärme","endermies","endermite","evoker","kettu","sammakko","ghast","jättiläinen","hehkukalmari","vuohi","vartija","hoglin","hevonen","muumiozombi","rautagolemi","laama","magmakuutio","sienilehmä","muuli","oselotti","panda","papukaija","fantomi","sika","piglin","piglin-brute","ryöstelijä","jääkarhu","pallokala","kani","ryöstäjä","lohi","lammas","shulker","hopeakala","luuranko","luurankohevonen","limakuutio","nuuskija","lumigolemi","hämähäkki","mustekala","harhailija","strider","nuijapää","kauppiaslaama","trooppinen kala","kilpikonna","vex","kyläläinen","kostaja","vaeltava kauppias","warden","noita","wither","wither-luuranko","susi","zoglin","zombi","zombihevonen","zombikyläläinen","zombipiglin"
 ],
-a:[["Varis",5],["Harakka",5],["Talitiainen",5],["Joutsen",5],["Kurki",10],["Maakotka",15],["Merikotka",15],["Huuhkaja",15],["Viirupöllö",20],["Pyy",15],["Teeri",10],["Metso",10],["Kuikka",15],["Kaakkuri",20],["Punakylkirastas",15],["Koskikara",20],["Piekana",15],["Riekko",15]]
-},
-{
-cat:"Suomen kalat",
-q:[
-"Nimeä Suomen järvissä elävä kala","Nimeä suomalainen petokala",
-"Nimeä Suomen vesissä tavattava pieni kala","Nimeä meressä elävä suomalainen kalalaji",
-"Nimeä Suomen suosittu ruokakala","Nimeä pohjoisessa tavattava kalalaji",
-"Nimeä suomalainen lohikala","Nimeä Suomen vesistöissä elävä särkikala",
-"Nimeä kala, jota voi tavata Saimaassa","Nimeä suomalainen pohjakala"
+biomit: [
+"tasanko","auringonkukkat asanko","lumitasanko","jääpiikit","aavikko","suo","mangrovesuo","metsä","kukkametsä","koivumetsä","vanha koivumetsä","tumma metsä","vaalea puutarha","taiga","luminen taiga","vanha mäntytaiga","vanha kuusitaiga","savanni","savannitasanko","tuulinen savanni","viidakko","harva viidakko","bambuviidakko","badlands","kulunut badlands","metsäinen badlands","niitty","kirsikkalehto","lehto","lumiset rinteet","jäätyneet huiput","terävät huiput","kiviset huiput","joki","jäätynyt joki","ranta","luminen ranta","kivinen ranta","lämmin meri","haalea meri","syvä haalea meri","meri","syvä meri","kylmä meri","syvä kylmä meri","jäätynyt meri","syvä jäätynyt meri","sienipellot","tippukiviluolat","vehreät luolat","syvä pimeys","Netherin joutomaat","sieluhiekkalaakso","karmiininpunainen metsä","vääristynyt metsä","basalttisuisto","End","Endin ylängöt","Endin keskitasangot","Endin joutomaat","pienet End-saaret"
 ],
-a:[["Ahven",5],["Hauki",5],["Kuha",10],["Lohi",5],["Kirjolohi",5],["Made",10],["Siika",10],["Muikku",10],["Särki",5],["Lahna",10],["Taimen",15],["Nieriä",20],["Harjus",15],["Ankerias",20],["Salakka",15],["Suutari",20],["Kiiski",15],["Sorva",20]]
-},
-{
-cat:"Suomen järvet",
-q:[
-"Nimeä suomalainen järvi","Nimeä suuri järvi Suomessa",
-"Nimeä järvi Itä-Suomessa","Nimeä järvi Pohjois-Suomessa",
-"Nimeä järvi Etelä-Suomessa","Nimeä järvi, jonka nimi alkaa P-kirjaimella",
-"Nimeä järvi, jonka nimi alkaa K-kirjaimella","Nimeä järvi Keski-Suomessa",
-"Nimeä suomalainen järvi, jossa on saaria","Nimeä järvi, joka ei ole Saimaa"
+ruoat: [
+"omena","kultainen omena","lumottu kultainen omena","leipä","porkkana","kultainen porkkana","peruna","uuniperuna","myrkyllinen peruna","punajuuri","punajuurikeitto","meloniviipale","makeat marjat","hehkumarjat","kuorohedelmä","keksi","kakku","kurpitsapiirakka","sienikeitto","jänispata","epäilyttävä muhennos","pihvi","raaka naudanliha","paistettu possunkyljys","raaka possunkyljys","paistettu kana","raaka kana","paistettu lampaanliha","raaka lampaanliha","paistettu jänis","raaka jänis","paistettu turska","raaka turska","paistettu lohi","raaka lohi","trooppinen kala","pallokala","kuivattu levä","hunajapullo","mätä liha","hämähäkin silmä"
 ],
-a:[["Saimaa",5],["Päijänne",5],["Inarijärvi",10],["Oulujärvi",10],["Pielinen",10],["Näsijärvi",10],["Pyhäjärvi",10],["Kallavesi",10],["Keitele",15],["Lappajärvi",15],["Höytiäinen",15],["Längelmävesi",20],["Lohjanjärvi",15],["Vanajavesi",15],["Konnevesi",15],["Puulavesi",20],["Säkylän Pyhäjärvi",20]]
-},
-{
-cat:"Suomen joet",
-q:[
-"Nimeä suomalainen joki","Nimeä joki Lapissa","Nimeä joki Itä-Suomessa",
-"Nimeä joki, joka laskee Itämereen","Nimeä pitkä suomalainen joki",
-"Nimeä joki Pohjois-Suomessa","Nimeä joki Etelä-Suomessa",
-"Nimeä joki, joka alkaa K-kirjaimella","Nimeä joki, joka alkaa O-kirjaimella",
-"Nimeä suomalainen rajajoki"
+malmit: [
+"hiilimalmi","syväliuskehiilimalmi","rautamalmi","syväliuskerautamalmi","kultamalmi","syväliuske kultamalmi","kuparimalmi","syväliuske kuparimalmi","timanttimalmi","syväliusketimanttimalmi","smaragdimalmi","syväliuske smaragdimalmi","lapislasulimalmi","syväliuske lapislasulimalmi","punakivimalmi","syväliuske punakivimalmi","netherin kultamalmi","netherkvartsimalmi","muinaisromu","hiili","raakarauta","raakakulta","raakakupari","timantti","smaragdi","lapis latsuli","punakivipöly","netherkvartsi","netheriittiromu","netheriittiharkko"
 ],
-a:[["Kemijoki",5],["Tornionjoki",10],["Oulujoki",5],["Kymijoki",10],["Kokemäenjoki",10],["Vuoksi",10],["Pielisjoki",15],["Iijoki",15],["Muonionjoki",20],["Tenojoki",15],["Siikajoki",15],["Kalajoki",15],["Lestijoki",20],["Kokemäenjoki",10],["Porvoonjoki",15],["Vantaanjoki",10]]
-},
-{
-cat:"Suomalainen ruoka",
-q:[
-"Nimeä suomalainen perinneruoka","Nimeä suomalainen leivonnainen",
-"Nimeä suomalainen jouluruoka","Nimeä suomalainen karjalainen ruoka",
-"Nimeä suomalainen marjajälkiruoka","Nimeä suomalainen arkiruoka",
-"Nimeä suomalainen leipä","Nimeä suomalainen makea herkku",
-"Nimeä suomalainen kalasta tehty ruoka","Nimeä suomalainen perinneruoka, jossa on perunaa"
+rakennelmat: [
+"muinaiskaupunki","bastionin jäänne","haudattu aarre","aavikkopyramidi","End-kaupunki","Nether-linnoitus","iglu","viidakkotemppeli","metsäkartano","kaivoskäytävä","merimonumentti","merenrauniot","ryöstelijöiden etuvartio","tuhoutunut portaali","haaksirikkoutunut laiva","linnoitus","suomaja","polkurauniot","koekammiot","kylä","metsähuvila","Nether-portaali","End-portaali","aarrehuone","luola","ametistigeodi","fossiili","dungeon"
 ],
-a:[["Karjalanpiirakka",5],["Kalakukko",10],["Mämmi",10],["Ruisleipä",5],["Hernekeitto",5],["Lohikeitto",5],["Mustamakkara",10],["Poronkäristys",10],["Lanttulaatikko",10],["Rössypottu",20],["Talkkuna",15],["Vispipuuro",10],["Leipäjuusto",10],["Klimppisoppa",20],["Rönttönen",20],["Sultsina",20],["Lörtsy",15],["Rieska",10]]
-},
-{
-cat:"Suomen maakunnat",
-q:[
-"Nimeä Suomen maakunta","Nimeä maakunta Itä-Suomessa",
-"Nimeä maakunta Pohjois-Suomessa","Nimeä maakunta Länsi-Suomessa",
-"Nimeä maakunta Etelä-Suomessa","Nimeä maakunta, jonka nimessä on sana Karjala",
-"Nimeä maakunta, jonka nimessä on sana Pohjanmaa",
-"Nimeä Suomen rannikkomaakunta","Nimeä suomalainen maakunta",
-"Nimeä maakunta, jonka nimi alkaa S-kirjaimella"
+lumoukset: [
+"vesiherkkyys","niveljalkaisten surma","räjähdyssuoja","murtuma","kanavointi","tiheys","syvyyskävely","tehokkuus","höyhenpudotus","tuliaspekti","tulisuoja","liekki","onni","jääkulkija","keihästys","äärettömyys","takaisku","ryöstö","uskollisuus","merenonni","houkutin","korjaus","monilaukaus","lävistys","voima","ammussuoja","suojaus","lyönti","pikalataus","hengitys","virtaveto","terävyys","silkinkosketus","kuolleiden surma","sielunnopeus","pyyhkäisyterä","hiipiminen","piikit","kestävyys","tuulipurkaus","sitomisen kirous","katoamisen kirous"
 ],
-a:[["Uusimaa",5],["Pirkanmaa",5],["Varsinais-Suomi",5],["Pohjois-Savo",10],["Etelä-Savo",10],["Pohjois-Karjala",10],["Etelä-Karjala",10],["Lappi",5],["Kainuu",10],["Satakunta",10],["Kanta-Häme",10],["Päijät-Häme",10],["Keski-Suomi",10],["Pohjanmaa",10],["Etelä-Pohjanmaa",10],["Keski-Pohjanmaa",15],["Kymenlaakso",10],["Ahvenanmaa",10]]
-},
-{
-cat:"Suomen kansallispuistot",
-q:[
-"Nimeä Suomen kansallispuisto","Nimeä kansallispuisto Lapissa",
-"Nimeä kansallispuisto Itä-Suomessa","Nimeä kansallispuisto Etelä-Suomessa",
-"Nimeä Suomen kansallispuisto, jossa on tuntureita",
-"Nimeä rannikon lähellä oleva kansallispuisto","Nimeä suomalainen kansallispuisto",
-"Nimeä kansallispuisto, jonka nimi alkaa O-kirjaimella",
-"Nimeä kansallispuisto, jonka nimi alkaa P-kirjaimella",
-"Nimeä kansallispuisto, jossa on järviä"
+kasvit: [
+"tammen taimi","kuusen taimi","koivun taimi","viidakon taimi","akaasian taimi","tummantammen taimi","mangrovepuun taimi","kirsikan taimi","voikukka","unikko","sininen orkidea","laukka","sinisilmä","punainen tulppaani","oranssi tulppaani","valkoinen tulppaani","vaaleanpunainen tulppaani","päivänkakkara","ruiskukka","kielo","wither-ruusu","auringonkukka","syreeni","ruusupensas","pioni","soihtukukka","kannukasvi","saniainen","iso saniainen","kuollut pensas","kaktus","sokeriruoko","bambu","köynnös","hehkujäkälä","sammal","sammalmatto","atsalea","kukkiva atsalea","lumpeenlehti","levä","merikurkku","ruskea sieni","punainen sieni","karmiininpunainen sieni","vääristynyt sieni","karmiininpunaiset juuret","vääristyneet juuret","netherin versot","itkevät köynnökset","kiertyvät köynnökset","Nether-syylä","kuorokasvi","kuorokukka","itiökukka","iso tippulehti","pieni tippulehti","riippuvat juuret","vaaleanpunaiset terälehdet","luolaviiniköynnös","makeamarjapensas","vehnä","porkkanakasvi","perunakasvi","punajuurikasvi","melonin varsi","kurpitsan varsi","kaakao"
 ],
-a:[["Nuuksio",5],["Repovesi",10],["Koli",5],["Oulanka",10],["Urho Kekkosen kansallispuisto",10],["Pallas-Yllästunturi",10],["Lemmenjoki",10],["Riisitunturi",15],["Pyhä-Luosto",10],["Hossa",15],["Seitseminen",10],["Helvetinjärvi",15],["Kolovesi",15],["Liesjärvi",15],["Teijo",15],["Saaristomeri",15],["Perämeri",15],["Patvinsuo",20],["Petkeljärvi",20],["Syöte",10]]
-},
-{
-cat:"Suomen saaret",
-q:[
-"Nimeä suomalainen saari","Nimeä saari Suomenlahdella",
-"Nimeä saari Saaristomerellä","Nimeä suuri suomalainen saari",
-"Nimeä saari, jossa on asutusta","Nimeä saari Helsingin edustalla",
-"Nimeä suomalainen järvisaari","Nimeä saari Ahvenanmaalla",
-"Nimeä saari Suomen rannikolla","Nimeä suomalainen saaristokohde"
-],
-a:[["Ahvenanmaa",5],["Suomenlinna",5],["Seurasaari",10],["Hailuoto",10],["Korkeasaari",10],["Ruissalo",10],["Kimitoön",15],["Nauvo",15],["Korppoo",15],["Vallisaari",15],["Isosaari",20],["Pellinki",20],["Oulunsaari",20],["Lauttasaari",10],["Kulosaar i",15],["Sottunga",20]]
-},
-{
-cat:"Suomen puut ja kasvit",
-q:[
-"Nimeä Suomessa kasvava puulaji","Nimeä suomalainen lehtipuu",
-"Nimeä suomalainen havupuu","Nimeä Suomen metsissä kasvava kasvi",
-"Nimeä Suomessa kasvava marjakasvi","Nimeä suomalainen suokasvi",
-"Nimeä Suomen luonnossa kasvava kukka","Nimeä suomalainen metsäkasvi",
-"Nimeä Suomessa kasvava pensas","Nimeä puulaji, joka pudottaa lehtensä talveksi"
-],
-a:[["Mänty",5],["Kuusi",5],["Koivu",5],["Haapa",10],["Leppä",10],["Pihlaja",10],["Kataja",10],["Paju",10],["Tammi",10],["Lehtikuusi",15],["Tervaleppä",15],["Vaivaiskoivu",20],["Suopursu",15],["Kanerva",10],["Mustikka",5],["Puolukka",5],["Lakka",10],["Mesimarja",20]]
-},
-{
-cat:"Suomen urheilu ja kulttuuri",
-q:[
-"Nimeä suomalainen urheilija","Nimeä suomalainen olympialaji",
-"Nimeä suomalainen jääkiekkojoukkue","Nimeä suomalainen rallikuski",
-"Nimeä suomalainen hiihtäjä","Nimeä suomalainen muusikko",
-"Nimeä suomalainen kirjailija","Nimeä suomalainen näyttelijä",
-"Nimeä suomalainen urheiluseura","Nimeä suomalainen autourheilija"
-],
-a:[["Teemu Selänne",5],["Mika Häkkinen",5],["Kimi Räikkönen",5],["Iivo Niskanen",10],["Matti Nykänen",10],["Paavo Nurmi",10],["Saku Koivu",10],["Kalle Rovanperä",10],["Jari Litmanen",10],["Lasse Virén",10],["Eero Mäntyranta",15],["Tove Jansson",10],["Jean Sibelius",10],["Väinö Linna",10],["Arto Paasilinna",15],["Aki Kaurismäki",15]]
-}
+redstone: [
+"punakivipöly","punakivisoihtu","punakivilohko","punakivilamppu","punakivitoistin","punakivikomparaattori","mäntä","tahmea mäntä","tarkkailija","annostelija","pudotin","suppilo","kohdelohko","nuottipalikka","päivänvalotunnistin","vipu","kivipainike","tammen painike","kuusen painike","koivun painike","viidakon painike","akaasian painike","tumman tammen painike","mangrovepainike","kirsikkapainike","kivipainelaatta","tamminen painelaatta","koukku","ansalanka","tnt","ansarkku","suppilovaunu","tnt-vaunu","sähkökisko","tunnistinkisko","aktivaattorikisko","sculk-anturi","kalibroitu sculk-anturi","sculk-kirkkuja","kuparilamppu"
+]
+};
+
+const aliases = {
+"koivu":"koivu","birch":"koivu","birch log":"koivupölkky","birch planks":"koivu lankut",
+"tammi":"tammi","oak":"tammi","oak log":"tammipölkky","oak planks":"tammi lankut",
+"kuusi":"kuusi","spruce":"kuusi","spruce log":"kuusipölkky","spruce planks":"kuusi lankut",
+"timantti":"timantti","diamond":"timantti","stone":"kivi","dirt":"multa",
+"grass block":"ruoholohko","cobblestone":"mukulakivi","sand":"hiekka",
+"iron ingot":"rautaharkko","gold ingot":"kultaharkko","emerald":"smaragdi",
+"pig":"sika","cow":"lehmä","sheep":"lammas","chicken":"kana","horse":"hevonen",
+"creeper":"hiipijä","zombie":"zombi","skeleton":"luuranko","villager":"kyläläinen",
+"forest":"metsä","desert":"aavikko","plains":"tasanko","swamp":"suo","jungle":"viidakko",
+"apple":"omena","bread":"leipä","carrot":"porkkana","potato":"peruna",
+"diamond ore":"timanttimalmi","iron ore":"rautamalmi","gold ore":"kultamalmi",
+"village":"kylä","stronghold":"linnoitus","ancient city":"muinaiskaupunki",
+"efficiency":"tehokkuus","unbreaking":"kestävyys","sharpness":"terävyys","mending":"korjaus"
+};
+
+const questions = [
+["Palikat","Nimeä Minecraftin palikka", "palikat"],
+["Esineet","Nimeä Minecraftin esine", "esineet"],
+["Mobit","Nimeä Minecraftin mob", "mobit"],
+["Biomit","Nimeä Minecraftin biomi", "biomit"],
+["Ruoat","Nimeä Minecraftin ruoka", "ruoat"],
+["Malmit","Nimeä Minecraftin malmi tai malmista saatava materiaali", "malmit"],
+["Rakennelmat","Nimeä Minecraftin rakennelma", "rakennelmat"],
+["Lumoukset","Nimeä Minecraftin lumous", "lumoukset"],
+["Kasvit","Nimeä Minecraftin kasvi", "kasvit"],
+["Redstone","Nimeä Minecraftin redstone-esine", "redstone"],
+["Eläimet","Nimeä Minecraftin eläin", "mobit"],
+["Nether","Nimeä Netheristä löytyvä asia", "palikat"],
+["Työkalut","Nimeä Minecraftin työkalu", "esineet"],
+["Ruoka","Nimeä Minecraftissa syötävä asia", "ruoat"],
+["Puut","Nimeä Minecraftin puulaji", "palikat"],
+["Viholliset","Nimeä Minecraftin vihamielinen mob", "mobit"],
+["Meri","Nimeä Minecraftin meressä löytyvä asia", "esineet"],
+["Kasvillisuus","Nimeä Minecraftin kasvi tai puu", "kasvit"],
+["Aarteet","Nimeä Minecraftin arvokas esine", "esineet"],
+["Rakentaminen","Nimeä Minecraftissa rakentamiseen käytettävä palikka", "palikat"]
 ];
 
-const allQuestions=data.flatMap(group=>group.q.map(q=>({
-category:group.cat,
-question:q,
-answers:group.a
-})));
+const pools = {
+Eläimet:["sika","lehmä","lammas","kana","hevonen","aasi","muuli","susi","kissa","oselotti","kani","kettu","mehiläinen","vuohi","laama","panda","jääkarhu","kilpikonna","delfiini","mustekala","hehkukalmari","aksolotli","sammakko","nuuskija","vyötiäinen","kameli","papukaija","lepakko","sienilehmä","lohi","turska","pallokala","trooppinen kala","nuijapää"],
+Viholliset:["liekkimies","suomuturska","luolahämähäkki","hiipijä","hukkunut","vanha vartija","enderlohikäärme","endermies","endermite","evoker","ghast","vartija","hoglin","muumiozombi","magmakuutio","fantomi","piglin-brute","ryöstelijä","ryöstäjä","shulker","hopeakala","luuranko","limakuutio","hämähäkki","harhailija","vex","warden","noita","wither","wither-luuranko","zoglin","zombi","zombikyläläinen","zombipiglin"],
+Nether:["netherrack","mustakivi","basaltti","sieluhiekka","sielumaa","karmiininpunainen metsä","vääristynyt metsä","Netherin joutomaat","basalttisuisto","Nether-linnoitus","liekkimies","ghast","hoglin","piglin","strider","wither-luuranko","netherkvartsi","muinaisromu","netheriittiharkko","karmiininpunainen sieni","vääristynyt sieni"],
+Työkalut:["kirves","hak ku","lapio","kuokka","miekka","rautamiekka","kultamiekka","timanttimiekka","netheriittimiekka","kivimiekka","puumiekka","rautahakku","kultahakku","timanttihakku","netheriittihakku","kivihakku","puuhakku","rautakirves","kultakirves","timanttikirves","netheriittikirves","kivikirves","puukirves","rautalapio","kultalapio","timanttilapio","netheriittilapio","kiv ilapio","puulapio","rautakuokka","kultakuokka","timanttikuokka","netheriittikuokka","kivikuokka","puukuokka","sakset","onkivapa","suti"]
+};
 
-let gameQuestions=[];
-let current=0;
-let score=0;
-let time=25;
-let timer=null;
-let history=[];
-let locked=false;
+let current=0,score=0,time=25,timer=null,answered=[],results=[],roundQuestions=[];
 
-function norm(s){
- return s.toLocaleLowerCase("fi-FI")
- .normalize("NFD").replace(/[\u0300-\u036f]/g,"")
- .replaceAll("ä","a").replaceAll("ö","o")
- .replace(/[^a-z0-9 ]/g,"").trim().replace(/\s+/g," ");
+function show(id){
+document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
+document.getElementById(id).classList.add("active");
+}
+
+function clean(s){
+return s.toLowerCase().trim().normalize("NFD")
+.replace(/[\u0300-\u036f]/g,"").replace(/[_-]/g," ")
+.replace(/\s+/g," ").replace(/[.!?]/g,"");
+}
+
+function accepted(input,answer){
+let v=clean(input),a=clean(answer);
+if(v===a)return true;
+if(aliases[v] && clean(aliases[v])===a)return true;
+if(aliases[a] && clean(aliases[a])===v)return true;
+return false;
 }
 
 function startGame(){
- clearInterval(timer);
- gameQuestions=[...allQuestions].sort(()=>Math.random()-.5).slice(0,7);
- current=0;score=0;history=[];
- document.getElementById("home").classList.add("hidden");
- document.getElementById("ending").classList.add("hidden");
- document.getElementById("playing").classList.remove("hidden");
- updateMap();
- showQuestion();
+clearInterval(timer);
+let copy=[...questions];
+roundQuestions=[];
+while(roundQuestions.length<7){
+let i=Math.floor(Math.random()*copy.length);
+roundQuestions.push(copy.splice(i,1)[0]);
+}
+current=0;score=0;results=[];
+document.getElementById("score").textContent=0;
+updateMap();
+show("playing");
+showQuestion();
 }
 
 function showQuestion(){
- if(current>=7){finish();return;}
- locked=false;
- time=25;
- const q=gameQuestions[current];
- document.getElementById("round").textContent=`KYSYMYS ${current+1}/7`;
- document.getElementById("timer").textContent=time+" s";
- document.getElementById("score").textContent=score+" pistettä";
- document.getElementById("category").textContent=q.category;
- document.getElementById("question").textContent=q.question;
- document.getElementById("answer").value="";
- document.getElementById("answer").disabled=false;
- document.getElementById("feedback").textContent="";
- document.getElementById("fill").style.width="100%";
- document.getElementById("answer").focus();
- clearInterval(timer);
- timer=setInterval(()=>{
-  time--;
-  document.getElementById("timer").textContent=time+" s";
-  document.getElementById("fill").style.width=(time/25*100)+"%";
-  if(time<=0){
-   clearInterval(timer);
-   if(!locked){
-    locked=true;
-    history.push({q:q.question,a:"Ei vastausta",p:0});
-    document.getElementById("answer").disabled=true;
-    document.getElementById("feedback").textContent="Aika loppui! 0 pistettä";
-    setTimeout(()=>{current++;showQuestion()},1300);
-   }
-  }
- },1000);
+clearInterval(timer);
+let q=roundQuestions[current];
+answered=[];
+time=25;
+document.getElementById("round").textContent=current+1;
+document.getElementById("timer").textContent=time;
+document.getElementById("category").textContent=q[0].toUpperCase();
+document.getElementById("question").textContent=q[1];
+document.getElementById("answer").value="";
+document.getElementById("feedback").textContent="";
+document.getElementById("answerlist").innerHTML="";
+document.getElementById("answer").focus();
+timer=setInterval(()=>{
+time--;
+document.getElementById("timer").textContent=time;
+if(time<=0)endQuestion();
+},1000);
+}
+
+function getAnswers(){
+let q=roundQuestions[current];
+if(q[0]==="Eläimet"||q[0]==="Viholliset"||q[0]==="Nether"||q[0]==="Työkalut")
+return pools[q[0]];
+return data[q[2]];
 }
 
 function submitAnswer(){
- if(locked)return;
- const input=norm(document.getElementById("answer").value);
- const feedback=document.getElementById("feedback");
- if(!input){feedback.textContent="Kirjoita ensin vastaus!";return;}
- const q=gameQuestions[current];
- const found=q.answers.find(item=>norm(item[0])===input);
- if(!found){
-  feedback.textContent="Vastausta ei löytynyt. Kokeile toista!";
-  return;
- }
- locked=true;
- clearInterval(timer);
- const earned=found[1];
- score+=earned;
- history.push({q:q.question,a:found[0],p:earned});
- document.getElementById("answer").disabled=true;
- let rarity="COMMON";
- if(earned===20)rarity="LEGENDARY";
- else if(earned===15)rarity="EPIC";
- else if(earned===10)rarity="RARE";
- feedback.innerHTML=`${found[0]}<br><span class="points">+${earned} pistettä · ${rarity}</span>`;
- document.getElementById("score").textContent=score+" pistettä";
- updateMap();
- setTimeout(()=>{current++;showQuestion()},1500);
+let input=document.getElementById("answer");
+let val=input.value.trim();
+if(!val)return;
+let list=getAnswers();
+let found=list.find(x=>accepted(val,x));
+if(!found){
+document.getElementById("feedback").textContent="Väärä vastaus tai sitä ei löydy listasta!";
+input.select();return;
 }
-
-function updateMap(){
- const steps=Math.min(14,Math.floor(score/10));
- const ys=[30,62,94,126,158,190,222,254,286,318,350,382,414,446,478];
- const xs=[111,112,108,112,116,110,115,108,116,110,114,108,115,110,108];
- const x=xs[steps],y=ys[steps];
- document.getElementById("player").setAttribute("cx",x);
- document.getElementById("player").setAttribute("cy",y);
- document.getElementById("playerGlow").setAttribute("cx",x);
- document.getElementById("playerGlow").setAttribute("cy",y);
- document.getElementById("steps").textContent=steps+" / 14 askelta";
- document.getElementById("mapscore").textContent=score;
+if(answered.some(x=>clean(x.name)===clean(found))){
+document.getElementById("feedback").textContent="Olet jo vastannut tämän!";
+input.select();return;
 }
-
-function finish(){
- clearInterval(timer);
- document.getElementById("playing").classList.add("hidden");
- document.getElementById("ending").classList.remove("hidden");
- document.getElementById("finalscore").textContent=score;
- let msg="Hyvä yritys!";
- if(score>=100)msg="Upea suoritus!";
- else if(score>=70)msg="Todella hyvä kierros!";
- else if(score>=40)msg="Hienosti pelattu!";
- document.getElementById("finalmessage").textContent=msg;
- document.getElementById("answerlist").innerHTML=history.map((item,i)=>
- `<div class="resultrow"><span>${i+1}. ${item.q}<br><small>${item.a}</small></span><span>${item.p} p</span></div>`
- ).join("");
+let index=list.indexOf(found);
+let rarity=index/list.length;
+let points=rarity>.85?20:rarity>.65?15:rarity>.35?10:5;
+answered.push({name:found,points});
+score+=points;
+document.getElementById("score").textContent=score;
+document.getElementById("feedback").textContent="OIKEIN! +"+points+" pistettä";
+let tag=document.createElement("span");
+tag.className="answer";
+tag.textContent=found+" +"+points;
+document.getElementById("answerlist").appendChild(tag);
+input.value="";
+input.focus();
 }
 
 document.getElementById("answer").addEventListener("keydown",e=>{
- if(e.key==="Enter")submitAnswer();
+if(e.key==="Enter")submitAnswer();
 });
+
+function endQuestion(){
+clearInterval(timer);
+results.push({
+question:roundQuestions[current][1],
+answers:answered.slice(),
+score:answered.reduce((n,a)=>n+a.points,0)
+});
+current++;
+if(current<7)showQuestion();
+else finish();
+}
+
+function updateMap(){
+let steps=Math.min(20,Math.floor(score/10));
+document.getElementById("steps").textContent=steps+" / 20 askelta";
+document.getElementById("player").style.top=(10+steps*6.25)+"px";
+}
+
+function finish(){
+clearInterval(timer);
+show("ending");
+document.getElementById("finalscore").textContent="Sait yhteensä "+score+" pistettä!";
+document.getElementById("finalmessage").textContent=
+score>=500?"Uskomaton Minecraft-tietäjä!":
+score>=250?"Todella hyvä kierros!":
+score>=100?"Hyvä yritys!":"Harjoittele vielä ja yritä uudestaan!";
+let html="";
+results.forEach((r,i)=>{
+html+=`<div class="result"><b>${i+1}. ${r.question}</b><br>${r.score} pistettä<br>${r.answers.map(a=>a.name+" (+"+a.points+")").join(", ")||"Ei vastauksia"}</div>`;
+});
+document.getElementById("resultslist").innerHTML=html;
+}
 </script>
 </body>
 </html>
-
 
