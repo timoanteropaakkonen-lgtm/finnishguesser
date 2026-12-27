@@ -1,1 +1,152 @@
 
+
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FinnishGuesser.fi</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#10152b;color:white;text-align:center}
+header{padding:25px;background:linear-gradient(120deg,#1765d1,#873de0)}
+h1{font-size:34px;margin:5px}
+main{max-width:600px;margin:25px auto;padding:20px}
+.card{background:#202947;border-radius:20px;padding:25px;margin-top:20px}
+button{border:0;border-radius:12px;padding:15px 25px;background:#16c784;color:#071b19;font-weight:bold;font-size:17px;cursor:pointer;margin:8px}
+input{width:100%;padding:16px;border-radius:12px;border:2px solid #53658e;background:#111a32;color:white;font-size:18px;margin:15px 0}
+#timer{font-size:28px;color:#ffd34e;font-weight:bold}
+#feedback{min-height:45px;font-size:17px}
+.small{color:#b9c5e0}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<header>
+<h1>🇫🇮 FinnishGuesser.fi</h1>
+<p>Kuinka hyvin tunnet Suomen?</p>
+</header>
+<main>
+<div id="start" class="card">
+<h2>Tervetuloa pelaamaan!</h2>
+<p>Vastaa seitsemään kysymykseen Suomesta.</p>
+<p>Sinulla on 25 sekuntia aikaa jokaiseen kysymykseen.</p>
+<button onclick="startGame()">ALOITA PELI</button>
+</div>
+
+<div id="game" class="card hidden">
+<p id="progress" class="small"></p>
+<div id="timer">25</div>
+<h2 id="question"></h2>
+<p class="small">Kirjoita vastauksesi alle</p>
+<input id="answer" placeholder="Kirjoita vastaus..." autocomplete="off">
+<button onclick="submitAnswer()">LÄHETÄ VASTAUS</button>
+<p id="feedback"></p>
+</div>
+
+<div id="result" class="card hidden">
+<h2>🏆 Peli päättyi!</h2>
+<h1 id="finalScore">0 pistettä</h1>
+<p id="resultText"></p>
+<button onclick="startGame()">PELAA UUDESTAAN</button>
+</div>
+</main>
+
+<script>
+const questions = [
+{
+q:"Nimeä Suomen kaupunki",
+a:{"helsinki":5,"tampere":10,"turku":10,"lappeenranta":20,"oulu":15,"kuopio":15,"rovaniemi":20,"lahti":15,"pori":20,"vaasa":20,"joensuu":20,"jyväskylä":15,"kotka":25,"mikkeli":25,"kouvola":25,"seinäjoki":20,"hämeenlinna":20,"savonlinna":25}
+},
+{
+q:"Nimeä Suomen järvi",
+a:{"saimaa":10,"päijänne":15,"inari":20,"puula":30,"näsijärvi":20,"pyhäjärvi":15,"pihlajavesi":25,"oulujärvi":20,"keitele":25,"kallavesi":20}
+},
+{
+q:"Nimeä suomalainen eläin",
+a:{"karhu":5,"susi":10,"kettu":10,"hirvi":5,"ilves":15,"saimaannorppa":25,"ahma":20,"jänis":10,"orava":5,"majava":15}
+},
+{
+q:"Nimeä Suomen maakunta",
+a:{"uusimaa":5,"pirkanmaa":10,"varsinais-suomi":10,"lappi":10,"satakunta":15,"kainuu":20,"kymenlaakso":15,"pohjois-karjala":15,"etelä-savo":15,"keski-pohjanmaa":25}
+},
+{
+q:"Nimeä suomalainen urheilija",
+a:{"teemu selänne":10,"kalle rovanperä":15,"iivo niskanen":15,"mika häkkinen":15,"jari litmanen":15,"matti nykänen":20,"paavo nurmi":20,"aleksi valavuori":25}
+},
+{
+q:"Nimeä suomalainen saari",
+a:{"suomenlinna":10,"ahvenanmaa":10,"seurasaari":15,"vallisaari":20,"högsåra":30,"nauvo":20,"reposaari":25}
+},
+{
+q:"Nimeä suomalainen ruoka",
+a:{"karjalanpiirakka":5,"hernekeitto":10,"lohikeitto":10,"maksalaatikko":15,"kalakukko":20,"mämmi":10,"poronkäristys":15,"mustamakkara":20,"leipäjuusto":15,"lanttulaatikko":20}
+}
+];
+
+let index=0,score=0,time=25,clock,used=[];
+
+function startGame(){
+index=0;score=0;used=[];
+document.getElementById("start").classList.add("hidden");
+document.getElementById("result").classList.add("hidden");
+document.getElementById("game").classList.remove("hidden");
+showQuestion();
+}
+
+function showQuestion(){
+if(index>=questions.length){endGame();return;}
+time=25;
+document.getElementById("progress").textContent=
+"Kysymys "+(index+1)+" / 7";
+document.getElementById("question").textContent=questions[index].q;
+document.getElementById("answer").value="";
+document.getElementById("feedback").textContent="";
+document.getElementById("answer").disabled=false;
+document.getElementById("timer").textContent=time;
+clearInterval(clock);
+clock=setInterval(()=>{
+time--;
+document.getElementById("timer").textContent=time;
+if(time<=0)submitAnswer();
+},1000);
+}
+
+function submitAnswer(){
+if(document.getElementById("answer").disabled)return;
+clearInterval(clock);
+let answer=document.getElementById("answer").value
+.trim().toLowerCase();
+document.getElementById("answer").disabled=true;
+let points=questions[index].a[answer]||0;
+
+if(used.includes(answer))points=0;
+if(answer==="")points=0;
+if(points>0){
+score+=points;
+used.push(answer);
+document.getElementById("feedback").textContent=
+"OIKEIN! Sait "+points+" pistettä!";
+}else{
+document.getElementById("feedback").textContent=
+"Aika loppui tai vastaus ei ollut listalla. 0 pistettä.";
+}
+setTimeout(()=>{
+index++;
+showQuestion();
+},1800);
+}
+
+function endGame(){
+document.getElementById("game").classList.add("hidden");
+document.getElementById("result").classList.remove("hidden");
+document.getElementById("finalScore").textContent=score+" pistettä";
+document.getElementById("resultText").textContent=
+"Keräsit yhteensä "+score+" pistettä seitsemästä kysymyksestä!";
+}
+document.getElementById("answer").addEventListener("keydown",e=>{
+if(e.key==="Enter"&&!document.getElementById("answer").disabled)submitAnswer();
+});
+</script>
+</body>
+</html>
