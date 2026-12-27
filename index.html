@@ -1,4 +1,225 @@
 
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FinnishGuesser</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ font-family:Arial,sans-serif;
+ background:linear-gradient(135deg,#101a38,#182c55,#263d75);
+ color:white;
+ text-align:center;
+ min-height:100vh;
+}
+header{
+ padding:30px 15px;
+ background:linear-gradient(120deg,#1765d1,#873de0);
+}
+h1{font-size:35px;margin:5px}
+header p{margin:8px;color:#e5eaff}
+main{max-width:600px;margin:25px auto;padding:15px}
+.card{
+ background:#202f50;
+ padding:25px;
+ border-radius:20px;
+ border:1px solid #49618c;
+ box-shadow:0 10px 30px #0005;
+}
+button{
+ border:0;border-radius:12px;
+ padding:15px 22px;
+ background:#3987ff;
+ color:white;font-size:17px;
+ font-weight:bold;cursor:pointer;
+ margin:7px;
+}
+button:hover{background:#2465ce}
+input{
+ width:100%;padding:17px;
+ border-radius:12px;
+ border:2px solid #5476a8;
+ background:#101a30;color:white;
+ font-size:17px;margin:15px 0;
+}
+#timer{font-size:28px;color:#ffd34e;font-weight:bold}
+#feedback{min-height:45px;font-size:18px}
+#score{font-size:24px;color:#ffd34e}
+.hidden{display:none}
+.small{color:#bdcbea;font-size:14px}
+</style>
+</head>
+<body>
+
+<header>
+<h1>🇫🇮 FINNISH GUESSER</h1>
+<p>Kuinka hyvin tunnet Suomen?</p>
+</header>
+
+<main>
+<div class="card">
+<h2 id="title">Tervetuloa pelaamaan!</h2>
+<p id="description">Arvaa suomalaisia paikkoja ja kerää pisteitä!</p>
+
+<div id="game" class="hidden">
+<p id="round">Kysymys 1/10</p>
+<div id="timer">25</div>
+<h2 id="question">Mainitse Suomen kaupunki</h2>
+<input id="answer" placeholder="Kirjoita vastauksesi...">
+<button onclick="checkAnswer()">Vastaa</button>
+<p id="feedback"></p>
+</div>
+
+<h2 id="score">Pisteet: 0</h2>
+<button id="start" onclick="startGame()">ALOITA PELI</button>
+<button id="next" class="hidden" onclick="nextQuestion()">SEURAAVA</button>
+<p class="small">FinnishGuesser © 2026</p>
+</div>
+</main>
+
+<script>
+const questions=[
+{
+q:"Mainitse Suomen kaupunki",
+answers:{
+"helsinki":5,"tampere":10,"turku":15,
+"lappeenranta":30,"joensuu":25,
+"oulu":10,"kuopio":15,"pori":20,
+"rovaniemi":20,"kotka":25
+}
+},
+{
+q:"Mainitse Suomen järvi",
+answers:{
+"saimaa":10,"päijänne":20,"inari":25,
+"pihlajavesi":40,"oulujärvi":20,
+"pyhäjärvi":10,"näsijärvi":25
+}
+},
+{
+q:"Mainitse suomalainen kunta",
+answers:{
+"taipalsaari":40,"savonlinna":20,
+"imatra":20,"mäntyharju":30,
+"parikkala":35,"ruokolahti":35,
+"lappeenranta":15
+}
+},
+{
+q:"Mainitse suomalainen saari",
+answers:{
+"suomenlinna":20,"seurasaari":25,
+"ahvenanmaa":10,"högsåra":40
+}
+},
+{
+q:"Mainitse Suomen joki",
+answers:{
+"kemijoki":15,"vuoksi":25,
+"kymijoki":20,"kokemäenjoki":25,
+"oulujoki":20
+}
+}
+];
+
+let score=0;
+let current=0;
+let time=25;
+let timer;
+let used=[];
+
+function startGame(){
+ score=0;
+ current=0;
+ used=[];
+ document.getElementById("score").innerText="Pisteet: 0";
+ document.getElementById("title").innerText="Peli käynnissä!";
+ document.getElementById("description").innerText="Kirjoita vastauksesi!";
+ document.getElementById("game").classList.remove("hidden");
+ document.getElementById("start").classList.add("hidden");
+ document.getElementById("next").classList.add("hidden");
+ nextQuestion();
+}
+
+function nextQuestion(){
+ clearInterval(timer);
+ if(current>=10){
+ endGame();
+ return;
+ }
+ let index=current%questions.length;
+ document.getElementById("question").innerText=questions[index].q;
+ document.getElementById("round").innerText="Kysymys "+(current+1)+"/10";
+ document.getElementById("answer").value="";
+ document.getElementById("feedback").innerText="";
+ document.getElementById("next").classList.add("hidden");
+ document.getElementById("answer").disabled=false;
+ document.querySelector("#game button").disabled=false;
+ time=25;
+ document.getElementById("timer").innerText=time;
+ timer=setInterval(()=>{
+ time--;
+ document.getElementById("timer").innerText=time;
+ if(time<=0){
+ clearInterval(timer);
+ finishQuestion("Aika loppui!");
+ }
+ },1000);
+}
+
+function checkAnswer(){
+ let input=document.getElementById("answer").value
+ .trim().toLowerCase();
+ let index=current%questions.length;
+ let answers=questions[index].answers;
+ if(!input)return;
+ if(used.includes(current+"-"+input)){
+ document.getElementById("feedback").innerText="Olet jo vastannut tähän!";
+ return;
+ }
+ if(answers[input]!==undefined){
+ let points=answers[input];
+ score+=points;
+ used.push(current+"-"+input);
+ document.getElementById("feedback").innerText=
+ "Oikein! Sait "+points+" pistettä!";
+ document.getElementById("score").innerText="Pisteet: "+score;
+ }else{
+ document.getElementById("feedback").innerText=
+ "Vastausta ei löytynyt. Kokeile toista!";
+ return;
+ }
+ finishQuestion();
+}
+
+function finishQuestion(message){
+ clearInterval(timer);
+ if(message){
+ document.getElementById("feedback").innerText=message;
+ }
+ document.getElementById("answer").disabled=true;
+ document.querySelector("#game button").disabled=true;
+ document.getElementById("next").classList.remove("hidden");
+ current++;
+}
+
+function endGame(){
+ clearInterval(timer);
+ document.getElementById("game").classList.add("hidden");
+ document.getElementById("title").innerText="Peli päättyi!";
+ document.getElementById("description").innerText=
+ "Hienoa! Lopulliset pisteesi: "+score;
+ document.getElementById("start").innerText="PELAA UUDESTAAN";
+ document.getElementById("start").classList.remove("hidden");
+ document.getElementById("next").classList.add("hidden");
+}
+</script>
+</body>
+</html>
+
 
 <!DOCTYPE html>
 <html lang="fi">
