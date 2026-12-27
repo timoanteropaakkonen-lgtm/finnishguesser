@@ -170,13 +170,48 @@ function nextQuestion(){
  },1000);
 }
 
+
 function checkAnswer(){
  let input=document.getElementById("answer").value
  .trim().toLowerCase();
+
  let index=current%questions.length;
  let answers=questions[index].answers;
+
  if(!input)return;
+
  if(used.includes(current+"-"+input)){
+ document.getElementById("feedback").innerText=
+ "Olet jo vastannut tähän!";
+ return;
+ }
+
+ if(answers[input]!==undefined){
+ let points=answers[input];
+ let rarity="Tavallinen";
+
+ if(points>=35) rarity="LEGENDARY";
+ else if(points>=25) rarity="EPIC";
+ else if(points>=15) rarity="RARE";
+ else rarity="COMMON";
+
+ score+=points;
+ used.push(current+"-"+input);
+
+ document.getElementById("feedback").innerText=
+ "OIKEIN! "+rarity+" +"+points+" PISTETTÄ!";
+
+ document.getElementById("score").innerText=
+ "Pisteet: "+score;
+ }else{
+ document.getElementById("feedback").innerText=
+ "Vastausta ei löytynyt. Kokeile toista!";
+ return;
+ }
+
+ finishQuestion();
+}
+
  document.getElementById("feedback").innerText="Olet jo vastannut tähän!";
  return;
  }
