@@ -1,290 +1,146 @@
 
-<!DOCTYPE html>
+<!doctype html>
 <html lang="fi">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Minecraft Guesser</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Skyline City Drive</title>
 <style>
-*{box-sizing:border-box}
-body{margin:0;background:#172b1b;color:white;font-family:Arial,sans-serif;text-align:center}
-.screen{display:none;min-height:100vh;padding:16px}
-.active{display:block}
-h1{font-size:35px;color:#8cff65;text-shadow:3px 3px #25451d}
-h2{color:#b5ff8b}
-.panel{max-width:680px;margin:18px auto;background:#294b2b;border:5px solid #142b18;box-shadow:0 6px #101e12;padding:18px}
-button{background:#65a83e;color:white;border:3px solid #24451d;padding:13px 22px;font-weight:bold;cursor:pointer;box-shadow:0 4px #183217}
-button:active{transform:translateY(3px);box-shadow:0 1px #183217}
-input{width:100%;padding:15px;background:#e8f4dc;border:4px solid #467a35;font-size:18px;margin:12px 0;color:#172b1b}
-#question{font-size:24px;font-weight:bold;margin:20px 0}
-#timer{font-size:30px;color:#ffdf65;font-weight:bold}
-#feedback{min-height:25px;color:#ffe36a;font-weight:bold}
-.stats{display:flex;justify-content:space-around;gap:8px;flex-wrap:wrap;font-weight:bold}
-#map{margin:15px auto;max-width:350px;background:#4d813d;border:5px solid #172e18;padding:12px;position:relative}
-#mapline{height:170px;width:25px;margin:auto;background:repeating-linear-gradient(to bottom,#8cbd53 0 15px,#477b34 15px 25px);border:3px solid #294d25}
-#player{font-size:27px;position:absolute;left:calc(50% + 15px);transform:translateX(-50%);top:10px;transition:top .3s}
-#answerlist{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;margin-top:15px}
-.answer{background:#416c38;padding:7px 10px;border:2px solid #1d3d22;font-size:14px}
-.small{color:#c7e9b8;font-size:13px}
-.result{background:#416c38;margin:8px 0;padding:10px;text-align:left}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101820;font-family:Arial,sans-serif;color:white;touch-action:none}
+#game{position:fixed;inset:0}canvas{display:block}
+#hud{position:fixed;inset:0;pointer-events:none}
+#top{position:absolute;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:flex-start}
+.panel{background:#071019c9;border:1px solid #ffffff30;border-radius:12px;padding:9px 12px;backdrop-filter:blur(8px);font-weight:700;text-shadow:0 1px 3px #000}
+#speed{font-size:24px}#speed small{font-size:11px;color:#b8c8d6}
+#settings{pointer-events:auto;border:0;border-radius:10px;padding:10px 13px;background:#172b3b;color:white;font-weight:bold}
+#controls{position:absolute;bottom:15px;left:0;right:0;display:flex;justify-content:space-between;align-items:end;padding:0 15px;pointer-events:none}
+.cluster{display:flex;gap:10px;align-items:end;pointer-events:auto}
+.ctrl{width:66px;height:66px;border-radius:18px;border:1px solid #ffffff55;background:#0b1725c9;color:white;font-size:23px;font-weight:bold;box-shadow:0 5px 16px #0007;touch-action:none}
+.ctrl:active,.ctrl.on{background:#24618a}
+.ctrl.wide{width:76px;height:76px;font-size:14px}
+#steerWheel{width:105px;height:105px;border:9px solid #d6e0e8;border-radius:50%;background:#10202caa;position:relative}
+#steerWheel:before,#steerWheel:after{content:"";position:absolute;background:#d6e0e8}
+#steerWheel:before{width:8px;height:45px;left:39px;top:42px}
+#steerWheel:after{height:8px;width:75px;left:6px;top:43px}
+#steerWheel span{position:absolute;left:34px;top:34px;width:20px;height:20px;border-radius:50%;background:#d6e0e8}
+#hint{position:absolute;top:74px;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:12px}
+#modal{position:fixed;inset:0;background:#0009;display:none;place-items:center;padding:20px;pointer-events:auto}
+#box{width:min(360px,100%);background:#101d29;border:1px solid #ffffff35;border-radius:18px;padding:20px;box-shadow:0 15px 50px #0009}
+#box h2{margin:0 0 14px}#box label{display:block;margin:14px 0;color:#dce7ef}
+#box select{float:right;background:#263d50;color:white;border:0;border-radius:7px;padding:6px}
+#box button{background:#2675a5;color:white;border:0;border-radius:9px;padding:11px 18px;font-weight:bold}
+#damage{color:#ffb1a8;font-size:12px}
+@media(max-width:500px){.ctrl{width:58px;height:58px}.ctrl.wide{width:68px;height:68px}#steerWheel{width:90px;height:90px}#steerWheel:before{left:32px;top:35px;height:38px}#steerWheel:after{width:64px;left:4px;top:36px}#steerWheel span{left:27px;top:27px}}
 </style>
 </head>
 <body>
-
-<section id="home" class="screen active">
-<h1>⛏ MINECRAFT GUESSER</h1>
-<div class="panel">
-<h2>Tervetuloa!</h2>
-<p>Nimeä mahdollisimman monta Minecraftiin liittyvää asiaa.</p>
-<p>7 kysymystä per kierros</p>
-<p>25 sekuntia per kysymys</p>
-<p>Harvinaisista vastauksista enemmän pisteitä!</p>
-<button onclick="startGame()">ALOITA PELI</button>
+<div id="game"></div>
+<div id="hud">
+ <div id="top">
+  <div class="panel"><div id="speed">0 <small>KM/H</small></div><div id="damage">Auto kunnossa</div></div>
+  <button id="settings">⚙ Asetukset</button>
+ </div>
+ <div id="hint" class="panel">WASD / nuolet tai kosketusohjaimet</div>
+ <div id="controls">
+  <div class="cluster">
+   <button class="ctrl" data-key="left">◀</button>
+   <button class="ctrl" data-key="right">▶</button>
+   <div id="steerWheel" style="display:none"><span></span></div>
+  </div>
+  <div class="cluster">
+   <button class="ctrl wide" data-key="brake">JARRU</button>
+   <button class="ctrl wide" data-key="gas">KAASU</button>
+  </div>
+ </div>
 </div>
-</section>
-
-<section id="playing" class="screen">
-<div class="stats">
-<div>Kysymys <span id="round">1</span>/7</div>
-<div>Aika <span id="timer">25</span>s</div>
-<div>Pisteet <span id="score">0</span></div>
-</div>
-<div id="map">
-<div id="player">🧍</div>
-<div id="mapline"></div>
-<p>SUOMI-SEIKKAILU</p>
-<p id="steps">0 / 20 askelta</p>
-</div>
-<div class="panel">
-<p id="category">MINECRAFT</p>
-<div id="question">Nimeä Minecraftin palikka</div>
-<input id="answer" placeholder="Kirjoita vastaus..." autocomplete="off">
-<button onclick="submitAnswer()">VASTAA</button>
-<p id="feedback"></p>
-<p class="small">Yksi vastaus kerrallaan. Sama vastaus ei käy kahdesti.</p>
-<div id="answerlist"></div>
-</div>
-</section>
-
-<section id="ending" class="screen">
-<h1>KIERROS PÄÄTTYI!</h1>
-<div class="panel">
-<h2 id="finalscore"></h2>
-<p id="finalmessage"></p>
-<div id="resultslist"></div>
-<button onclick="startGame()">PELAA UUDELLEEN</button>
-</div>
-</section>
-
+<div id="modal"><div id="box">
+ <h2>Asetukset</h2>
+ <label>Ohjaus <select id="steering"><option value="buttons">Nuolinäppäimet</option><option value="wheel">Ratti</option></select></label>
+ <label>Grafiikat <select id="quality"><option value="high">Korkea</option><option value="low">Kevyt</option></select></label>
+ <p style="font-size:13px;color:#b9c9d6">Driftaa kääntämällä ja painamalla kaasua. Törmäykset jättävät autoon vaurioita.</p>
+ <button id="close">Jatka ajoa</button>
+</div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r152/three.min.js"></script>
 <script>
-const data = {
-palikat: [
-"ilma","kivi","multa","ruoholohko","kallioperä","mukulakivi","hiekka","punainen hiekka","sora","savi","graniitti","kiillotettu graniitti","dioriitti","kiillotettu dioriitti","andesiitti","kiillotettu andesiitti","liuskekivi","syväliuske","mukulasyväliuske","kiillotettu syväliuske","kalsiitti","tuffi","tippukivilohko","obsidiaani","itkevä obsidiaani","magma","netherrack","mustakivi","kullattu mustakivi","basaltti","sileä basaltti","sieluhiekka","sielumaa","end-kivi","prismariini","tumma prismariini","prismariinitiili","merilyhty","sieni","märkä sieni","lasi","värjätty lasi","hehkukivi","limalohko","hunajalohko","heinäpaali","kohdelohko","nuottipalikka","soitin","kirjahylly","kaiverrettu kirjahylly","askartelupöytä","uuni","sulatusuuni","savustin","alasin","lumouspöytä","haudutuspata","panimoteline","hiomakivi","kivileikkuri","kangaspuut","karttapöytä","nuolipöytä","sepänpöytä","tynnyri","arkku","ansarkku","ender-arkku","suppilolaatikko","majakkalohko","majakka","punakivilohko","punakivilamppu","mäntä","tahmea mäntä","tarkkailija","annostelija","pudotin","suppilo","tnt","vipu","punakivisoihdu","punakivitoistin","punakivikomparaattori","päivänvalotunnistin","koukku","rautaluukku","rautaportti","tammiovi","kuusiovi","koivuovi","viidakko-ovi","akaasiaovi","tumma tammiovi","mangroveovi","kirsikkaovi","bambuovi","karmiininpunainen ovi","vääristynyt ovi","tammiportti","kuusiportti","koivuportti","viidakkoportti","akaasiaportti","tumma tammiportti","mangroveportti","kirsikkaportti","bambuportti","tammiportaat","kuusiportaat","koivuportaat","viidakkoportaat","mukulakiviportaat","kiviportaat","tiiliportaat","hiekkakiviportaat","kvartsiportaat","mustakiviportaat","kuparilohko","hapettunut kupari","leikattu kupari","raakamalmilohko","hiilimalmi","rautamalmi","kultamalmi","kuparimalmi","timanttimalmi","smaragdimalmi","lapislasulimalmi","punakivimalmi","kvartsimalmi","muinaisromu","syväliuskerautamalmi","syväliusketimanttimalmi","syväliuskehiilimalmi","syväliuske kultamalmi","syväliuske kuparimalmi","syväliuske smaragdimalmi","syväliuske punakivimalmi","syväliuske lapislasulimalmi","valkoinen villa","oranssi villa","magenta villa","vaaleansininen villa","keltainen villa","limenvihreä villa","vaaleanpunainen villa","harmaa villa","vaaleanharmaa villa","syaani villa","violetti villa","sininen villa","ruskea villa","vihreä villa","punainen villa","musta villa","valkoinen betoni","oranssi betoni","magenta betoni","vaaleansininen betoni","keltainen betoni","limenvihreä betoni","vaaleanpunainen betoni","harmaa betoni","vaaleanharmaa betoni","syaani betoni","violetti betoni","sininen betoni","ruskea betoni","vihreä betoni","punainen betoni","musta betoni","valkoinen terrakotta","oranssi terrakotta","punainen terrakotta","sininen terrakotta","vihreä terrakotta","ruskea terrakotta","musta terrakotta","tammi lankut","kuusi lankut","koivu lankut","viidakko lankut","akaasia lankut","tumma tammi lankut","mangrove lankut","kirsikka lankut","bambulankut","karmiininpunaiset lankut","vääristyneet lankut","tammipölkky","kuusipölkky","koivupölkky","viidakkopölkky","akaasiapölkky","tummatammipölkky","mangrovepölkky","kirsikkapölkky","bambulohko","tammenlehdet","kuusenlehdet","koivunlehdet","viidakonlehdet","akaasianlehdet","tummantammenlehdet","mangrovelehdet","kirsikanlehdet","tammen taimi","kuusen taimi","koivun taimi","viidakon taimi","akaasian taimi","tummantammen taimi","kirsikan taimi","kaktus","sokeriruoko","bambu","köynnös","hehkuj äkälä","sammal","sammalmatto","atsalea","kukkiva atsalea","lumpeenlehti","meriruoho","levä","kuivattu levälohko","kurpitsa","kaiverrettu kurpitsa","lyhtykurpitsa","meloni","mehiläispesä","mehiläispönttö","hunajakenno","magneettilohko","uudelleensyntymisankkuri","ender-portaalikehys","lohikäärmeen muna","kanava"
-],
-esineet: [
-"tikku","soihtu","sielusoihtu","lyhty","sielulyhty","hiili","puuhiili","timantti","smaragdi","rautaharkko","kultaharkko","kupariharkko","netheriittiharkko","netheriittiromu","raakarauta","raakakulta","raakakupari","ametistisirpale","piikivi","lanka","sulka","nahka","jäniksennahka","jäniksenkäpälä","mustekalansäkki","hehkukalmarinsäkki","prismariinisirpale","prismariinikristalli","naupliuksenkuori","meren sydän","kolmikärki","jousi","varsijousi","nuoli","kilpi","onkivapa","sakset","piikivi ja teräs","kompassi","palautumiskompassi","kello","kaukoputki","suti","talutin","nimilappu","satula","elytra","kuolemattomuuden toteemi","enderhelmi","enderinsilmä","liekkisauva","liekkijauhe","haamun kyynel","magmavoide","limapallo","lohikäärmeen henkäys","fantomin kalvo","shulkerin kuori","netheritäh ti","luurangon kallo","hiipijän pää","zombin pää","lohikäärmeen pää","kirja","lumottu kirja","paperi","kartta","kirjoitettu kirja","raketti","musiikkilevy","vuohen torvi","kulho","ämpäri","vesiämpäri","laavaämpäri","maitoämpäri","lumijauheämpäri","aksolotliämpäri","turskaämpäri","lohiämpäri","pallokalaämpäri","trooppinen kalaämpäri","nuijapääämpäri","kaivosvaunu","arkkuvaunu","suppilovaunu","tnt-vaunu","vene","tammenvene","kuusivene","koivuvene","viidakkovene","akaasiavene","tummantammenvene","mangrovevene","kirsikkavene","bambulautta","rautainen hevospanssari","kultainen hevospanssari","timanttinen hevospanssari","nahkainen hevospanssari","susihaarniska","rautahippu","kultahippu","kirves","hak ku","lapio","kuokka","miekka","rautamiekka","kultamiekka","timanttimiekka","netheriittimiekka","kivimiekka","puumiekka","rautahakku","kultahakku","timanttihakku","netheriittihakku","kivihakku","puuhakku","rautakirves","kultakirves","timanttikirves","netheriittikirves","kivikirves","puukirves","rautalapio","kultalapio","timanttilapio","netheriittilapio","kivilapio","puulapio","rautakuokka","kultakuokka","timanttikuokka","netheriittikuokka","kivikuokka","puukuokka","kilpi","kilpikonnakypärä","nahkakypärä","rautakypärä","kultakypärä","timanttikypärä","netheriittikypärä","nahkarintapanssari","rautarintapanssari","kultarintapanssari","timanttirintapanssari","netheriittirintapanssari","nahkahousut","rautahousut","kultahousut","timanttihousut","netheriittihousut","nahkasaappaat","rautasaappaat","kultasaappaat","timanttisaappaat","netheriittisaappaat","omena","kultainen omena","lumottu kultainen omena","meloniviipale","makeat marjat","hehkumarjat","kuorohedelmä","porkkana","kultainen porkkana","peruna","uuniperuna","myrkyllinen peruna","punajuuri","punajuurikeitto","vehnä","vehnänsiemenet","leipä","keksi","kurpitsapiirakka","kakku","sienikeitto","jänispata","epäilyttävä muhennos","kuivattu levä","raaka naudanliha","pihvi","raaka possunkyljys","paistettu possunkyljys","raaka kana","paistettu kana","mätä liha","raaka lampaanliha","paistettu lampaanliha","raaka jänis","paistettu jänis","raaka turska","paistettu turska","raaka lohi","paistettu lohi","trooppinen kala","pallokala","hunajapullo","kananmuna","kilpikonnanmuna","nuuskijan muna","sokeri","ruskea sieni","punainen sieni","kurpitsansiemenet","meloninsiemenet","kaakaopavut","lumipallo","tulipallo","luu","luujauho","hämähäkin silmä","ruuti","fermentoitu hämähäkin silmä","tulilataus","enderkristalli","haarniskateline","taulu","esinekehys","hehkuva esinekehys","kukkaruukku","kello","ketju","rakennustelineet","tikkaat","kisko","sähkökisko","tunnistinkisko","aktivaattorikisko","punakivipöly","kvartsi","tiili","savipallo","kilpikonnankuori","vyötiäisen suomu","tuulenvaraus","nuija","koekammion avain","uhkaavan koekammion avain","uhkaava pullo","raskas ydin","tuulisauva"
-],
-mobit: [
-"allay","vyötiäinen","aksolotli","lepakko","mehiläinen","liekkimies","suomuturska","tuulihenkäys","kameli","kissa","luol hämähäkki","luolahämähäkki","kana","turska","lehmä","hiipijä","delfiini","aasi","hukkunut","vanha vartija","enderlohikäärme","endermies","endermite","evoker","kettu","sammakko","ghast","jättiläinen","hehkukalmari","vuohi","vartija","hoglin","hevonen","muumiozombi","rautagolemi","laama","magmakuutio","sienilehmä","muuli","oselotti","panda","papukaija","fantomi","sika","piglin","piglin-brute","ryöstelijä","jääkarhu","pallokala","kani","ryöstäjä","lohi","lammas","shulker","hopeakala","luuranko","luurankohevonen","limakuutio","nuuskija","lumigolemi","hämähäkki","mustekala","harhailija","strider","nuijapää","kauppiaslaama","trooppinen kala","kilpikonna","vex","kyläläinen","kostaja","vaeltava kauppias","warden","noita","wither","wither-luuranko","susi","zoglin","zombi","zombihevonen","zombikyläläinen","zombipiglin"
-],
-biomit: [
-"tasanko","auringonkukkat asanko","lumitasanko","jääpiikit","aavikko","suo","mangrovesuo","metsä","kukkametsä","koivumetsä","vanha koivumetsä","tumma metsä","vaalea puutarha","taiga","luminen taiga","vanha mäntytaiga","vanha kuusitaiga","savanni","savannitasanko","tuulinen savanni","viidakko","harva viidakko","bambuviidakko","badlands","kulunut badlands","metsäinen badlands","niitty","kirsikkalehto","lehto","lumiset rinteet","jäätyneet huiput","terävät huiput","kiviset huiput","joki","jäätynyt joki","ranta","luminen ranta","kivinen ranta","lämmin meri","haalea meri","syvä haalea meri","meri","syvä meri","kylmä meri","syvä kylmä meri","jäätynyt meri","syvä jäätynyt meri","sienipellot","tippukiviluolat","vehreät luolat","syvä pimeys","Netherin joutomaat","sieluhiekkalaakso","karmiininpunainen metsä","vääristynyt metsä","basalttisuisto","End","Endin ylängöt","Endin keskitasangot","Endin joutomaat","pienet End-saaret"
-],
-ruoat: [
-"omena","kultainen omena","lumottu kultainen omena","leipä","porkkana","kultainen porkkana","peruna","uuniperuna","myrkyllinen peruna","punajuuri","punajuurikeitto","meloniviipale","makeat marjat","hehkumarjat","kuorohedelmä","keksi","kakku","kurpitsapiirakka","sienikeitto","jänispata","epäilyttävä muhennos","pihvi","raaka naudanliha","paistettu possunkyljys","raaka possunkyljys","paistettu kana","raaka kana","paistettu lampaanliha","raaka lampaanliha","paistettu jänis","raaka jänis","paistettu turska","raaka turska","paistettu lohi","raaka lohi","trooppinen kala","pallokala","kuivattu levä","hunajapullo","mätä liha","hämähäkin silmä"
-],
-malmit: [
-"hiilimalmi","syväliuskehiilimalmi","rautamalmi","syväliuskerautamalmi","kultamalmi","syväliuske kultamalmi","kuparimalmi","syväliuske kuparimalmi","timanttimalmi","syväliusketimanttimalmi","smaragdimalmi","syväliuske smaragdimalmi","lapislasulimalmi","syväliuske lapislasulimalmi","punakivimalmi","syväliuske punakivimalmi","netherin kultamalmi","netherkvartsimalmi","muinaisromu","hiili","raakarauta","raakakulta","raakakupari","timantti","smaragdi","lapis latsuli","punakivipöly","netherkvartsi","netheriittiromu","netheriittiharkko"
-],
-rakennelmat: [
-"muinaiskaupunki","bastionin jäänne","haudattu aarre","aavikkopyramidi","End-kaupunki","Nether-linnoitus","iglu","viidakkotemppeli","metsäkartano","kaivoskäytävä","merimonumentti","merenrauniot","ryöstelijöiden etuvartio","tuhoutunut portaali","haaksirikkoutunut laiva","linnoitus","suomaja","polkurauniot","koekammiot","kylä","metsähuvila","Nether-portaali","End-portaali","aarrehuone","luola","ametistigeodi","fossiili","dungeon"
-],
-lumoukset: [
-"vesiherkkyys","niveljalkaisten surma","räjähdyssuoja","murtuma","kanavointi","tiheys","syvyyskävely","tehokkuus","höyhenpudotus","tuliaspekti","tulisuoja","liekki","onni","jääkulkija","keihästys","äärettömyys","takaisku","ryöstö","uskollisuus","merenonni","houkutin","korjaus","monilaukaus","lävistys","voima","ammussuoja","suojaus","lyönti","pikalataus","hengitys","virtaveto","terävyys","silkinkosketus","kuolleiden surma","sielunnopeus","pyyhkäisyterä","hiipiminen","piikit","kestävyys","tuulipurkaus","sitomisen kirous","katoamisen kirous"
-],
-kasvit: [
-"tammen taimi","kuusen taimi","koivun taimi","viidakon taimi","akaasian taimi","tummantammen taimi","mangrovepuun taimi","kirsikan taimi","voikukka","unikko","sininen orkidea","laukka","sinisilmä","punainen tulppaani","oranssi tulppaani","valkoinen tulppaani","vaaleanpunainen tulppaani","päivänkakkara","ruiskukka","kielo","wither-ruusu","auringonkukka","syreeni","ruusupensas","pioni","soihtukukka","kannukasvi","saniainen","iso saniainen","kuollut pensas","kaktus","sokeriruoko","bambu","köynnös","hehkujäkälä","sammal","sammalmatto","atsalea","kukkiva atsalea","lumpeenlehti","levä","merikurkku","ruskea sieni","punainen sieni","karmiininpunainen sieni","vääristynyt sieni","karmiininpunaiset juuret","vääristyneet juuret","netherin versot","itkevät köynnökset","kiertyvät köynnökset","Nether-syylä","kuorokasvi","kuorokukka","itiökukka","iso tippulehti","pieni tippulehti","riippuvat juuret","vaaleanpunaiset terälehdet","luolaviiniköynnös","makeamarjapensas","vehnä","porkkanakasvi","perunakasvi","punajuurikasvi","melonin varsi","kurpitsan varsi","kaakao"
-],
-redstone: [
-"punakivipöly","punakivisoihtu","punakivilohko","punakivilamppu","punakivitoistin","punakivikomparaattori","mäntä","tahmea mäntä","tarkkailija","annostelija","pudotin","suppilo","kohdelohko","nuottipalikka","päivänvalotunnistin","vipu","kivipainike","tammen painike","kuusen painike","koivun painike","viidakon painike","akaasian painike","tumman tammen painike","mangrovepainike","kirsikkapainike","kivipainelaatta","tamminen painelaatta","koukku","ansalanka","tnt","ansarkku","suppilovaunu","tnt-vaunu","sähkökisko","tunnistinkisko","aktivaattorikisko","sculk-anturi","kalibroitu sculk-anturi","sculk-kirkkuja","kuparilamppu"
-]
-};
-
-const aliases = {
-"koivu":"koivu","birch":"koivu","birch log":"koivupölkky","birch planks":"koivu lankut",
-"tammi":"tammi","oak":"tammi","oak log":"tammipölkky","oak planks":"tammi lankut",
-"kuusi":"kuusi","spruce":"kuusi","spruce log":"kuusipölkky","spruce planks":"kuusi lankut",
-"timantti":"timantti","diamond":"timantti","stone":"kivi","dirt":"multa",
-"grass block":"ruoholohko","cobblestone":"mukulakivi","sand":"hiekka",
-"iron ingot":"rautaharkko","gold ingot":"kultaharkko","emerald":"smaragdi",
-"pig":"sika","cow":"lehmä","sheep":"lammas","chicken":"kana","horse":"hevonen",
-"creeper":"hiipijä","zombie":"zombi","skeleton":"luuranko","villager":"kyläläinen",
-"forest":"metsä","desert":"aavikko","plains":"tasanko","swamp":"suo","jungle":"viidakko",
-"apple":"omena","bread":"leipä","carrot":"porkkana","potato":"peruna",
-"diamond ore":"timanttimalmi","iron ore":"rautamalmi","gold ore":"kultamalmi",
-"village":"kylä","stronghold":"linnoitus","ancient city":"muinaiskaupunki",
-"efficiency":"tehokkuus","unbreaking":"kestävyys","sharpness":"terävyys","mending":"korjaus"
-};
-
-const questions = [
-["Palikat","Nimeä Minecraftin palikka", "palikat"],
-["Esineet","Nimeä Minecraftin esine", "esineet"],
-["Mobit","Nimeä Minecraftin mob", "mobit"],
-["Biomit","Nimeä Minecraftin biomi", "biomit"],
-["Ruoat","Nimeä Minecraftin ruoka", "ruoat"],
-["Malmit","Nimeä Minecraftin malmi tai malmista saatava materiaali", "malmit"],
-["Rakennelmat","Nimeä Minecraftin rakennelma", "rakennelmat"],
-["Lumoukset","Nimeä Minecraftin lumous", "lumoukset"],
-["Kasvit","Nimeä Minecraftin kasvi", "kasvit"],
-["Redstone","Nimeä Minecraftin redstone-esine", "redstone"],
-["Eläimet","Nimeä Minecraftin eläin", "mobit"],
-["Nether","Nimeä Netheristä löytyvä asia", "palikat"],
-["Työkalut","Nimeä Minecraftin työkalu", "esineet"],
-["Ruoka","Nimeä Minecraftissa syötävä asia", "ruoat"],
-["Puut","Nimeä Minecraftin puulaji", "palikat"],
-["Viholliset","Nimeä Minecraftin vihamielinen mob", "mobit"],
-["Meri","Nimeä Minecraftin meressä löytyvä asia", "esineet"],
-["Kasvillisuus","Nimeä Minecraftin kasvi tai puu", "kasvit"],
-["Aarteet","Nimeä Minecraftin arvokas esine", "esineet"],
-["Rakentaminen","Nimeä Minecraftissa rakentamiseen käytettävä palikka", "palikat"]
-];
-
-const pools = {
-Eläimet:["sika","lehmä","lammas","kana","hevonen","aasi","muuli","susi","kissa","oselotti","kani","kettu","mehiläinen","vuohi","laama","panda","jääkarhu","kilpikonna","delfiini","mustekala","hehkukalmari","aksolotli","sammakko","nuuskija","vyötiäinen","kameli","papukaija","lepakko","sienilehmä","lohi","turska","pallokala","trooppinen kala","nuijapää"],
-Viholliset:["liekkimies","suomuturska","luolahämähäkki","hiipijä","hukkunut","vanha vartija","enderlohikäärme","endermies","endermite","evoker","ghast","vartija","hoglin","muumiozombi","magmakuutio","fantomi","piglin-brute","ryöstelijä","ryöstäjä","shulker","hopeakala","luuranko","limakuutio","hämähäkki","harhailija","vex","warden","noita","wither","wither-luuranko","zoglin","zombi","zombikyläläinen","zombipiglin"],
-Nether:["netherrack","mustakivi","basaltti","sieluhiekka","sielumaa","karmiininpunainen metsä","vääristynyt metsä","Netherin joutomaat","basalttisuisto","Nether-linnoitus","liekkimies","ghast","hoglin","piglin","strider","wither-luuranko","netherkvartsi","muinaisromu","netheriittiharkko","karmiininpunainen sieni","vääristynyt sieni"],
-Työkalut:["kirves","hak ku","lapio","kuokka","miekka","rautamiekka","kultamiekka","timanttimiekka","netheriittimiekka","kivimiekka","puumiekka","rautahakku","kultahakku","timanttihakku","netheriittihakku","kivihakku","puuhakku","rautakirves","kultakirves","timanttikirves","netheriittikirves","kivikirves","puukirves","rautalapio","kultalapio","timanttilapio","netheriittilapio","kiv ilapio","puulapio","rautakuokka","kultakuokka","timanttikuokka","netheriittikuokka","kivikuokka","puukuokka","sakset","onkivapa","suti"]
-};
-
-let current=0,score=0,time=25,timer=null,answered=[],results=[],roundQuestions=[];
-
-function show(id){
-document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
-document.getElementById(id).classList.add("active");
+(()=>{
+const root=document.getElementById('game');
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x9bb7ca);scene.fog=new THREE.Fog(0x9bb7ca,75,260);
+const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,500);
+const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;root.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xdceeff,0x35402e,2));
+const sun=new THREE.DirectionalLight(0xffffff,2.1);sun.position.set(-35,70,25);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);scene.add(sun);
+const mat=(c,r=.8,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
+const asphalt=mat(0x30363a),lineMat=mat(0xe4e1d3),grass=mat(0x416343),sidewalk=mat(0x858b8a),glass=mat(0x172b3b,.2,.4);
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(500,500),grass);ground.rotation.x=-Math.PI/2;ground.position.y=-.12;ground.receiveShadow=true;scene.add(ground);
+const road=new THREE.Mesh(new THREE.PlaneGeometry(18,360),asphalt);road.rotation.x=-Math.PI/2;road.position.y=0;scene.add(road);
+for(let z=-170;z<180;z+=9){let dash=new THREE.Mesh(new THREE.BoxGeometry(.16,.025,4.3),lineMat);dash.position.set(0,.025,z);scene.add(dash)}
+for(let x of [-9.7,9.7]){let walk=new THREE.Mesh(new THREE.BoxGeometry(1.4,.18,360),sidewalk);walk.position.set(x,-.02,0);scene.add(walk)}
+// Buildings along a compact town street
+const buildings=[];
+for(let z=-155;z<165;z+=17){for(let side of [-1,1]){
+ const w=8+Math.random()*5,h=7+Math.random()*19,d=10+Math.random()*5;
+ const colors=[0xb8a58d,0x8e9da2,0xb7b9ae,0x9c8175,0x788c91,0xc0b6a2];
+ const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(colors[Math.floor(Math.random()*colors.length)]));
+ b.position.set(side*(15+w/2),h/2,z+(Math.random()-.5)*5);b.castShadow=true;b.receiveShadow=true;scene.add(b);buildings.push(b);
+ // lit-looking windows
+ const winmat=mat(0x536d78,.3,.1);
+ for(let yy=2;yy<h-1;yy+=3.2)for(let xx=-w/2+1.3;xx<w/2-1;xx+=2.6){
+  const win=new THREE.Mesh(new THREE.PlaneGeometry(1.1,1.5),winmat);win.position.set(b.position.x- side*(w/2+.012),yy,z+xx);win.rotation.y=side*Math.PI/2;scene.add(win);
+ }
+}}
+function box(parent,w,h,d,x,y,z,material){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
+const car=new THREE.Group();scene.add(car);
+const bodymat=mat(0x10151c,.28,.75),trim=mat(0x080b10,.35,.4),tire=mat(0x090b0d),rim=mat(0x9aa6ad,.22,.85),lamp=mat(0xd8f0ff,.2);
+const body=box(car,2.05,.62,4.55,0,.75,0,bodymat);
+box(car,1.72,.62,2.05,0,1.32,-.18,bodymat);
+box(car,1.65,.45,1.8,0,1.36,-.18,glass);
+box(car,1.9,.12,1.05,0,1.68,-1.62,trim);
+box(car,2.12,.14,.35,0,.96,-2.28,trim);
+for(let x of [-.9,.9]){box(car,.25,.18,.12,x,.58,-2.3,lamp);box(car,.25,.18,.12,x,.58,2.3,mat(0x8b1010))}
+const wheels=[];
+for(let x of [-1.04,1.04])for(let z of [-1.48,1.48]){
+ const wh=new THREE.Mesh(new THREE.CylinderGeometry(.42,.42,.25,18),tire);wh.rotation.z=Math.PI/2;wh.position.set(x,.43,z);wh.castShadow=true;car.add(wh);wheels.push(wh);
+ const hub=new THREE.Mesh(new THREE.CylinderGeometry(.22,.22,.27,12),rim);hub.rotation.z=Math.PI/2;hub.position.copy(wh.position);car.add(hub);
 }
-
-function clean(s){
-return s.toLowerCase().trim().normalize("NFD")
-.replace(/[\u0300-\u036f]/g,"").replace(/[_-]/g," ")
-.replace(/\s+/g," ").replace(/[.!?]/g,"");
+const smokeMat=new THREE.MeshBasicMaterial({color:0xbfc8ce,transparent:true,opacity:.45});
+const smokes=[];
+for(let i=0;i<18;i++){let s=new THREE.Mesh(new THREE.SphereGeometry(.35+Math.random()*.3,8,7),smokeMat.clone());s.visible=false;scene.add(s);smokes.push(s)}
+let speed=0,steer=0,yaw=0,damage=0,smokeClock=0;const keys={};let wheelMode=false,quality='high';
+const pos=new THREE.Vector3(0,0,0);let lastCrash=0;
+function setKey(k,v){keys[k]=v;document.querySelectorAll('[data-key="'+k+'"]').forEach(b=>b.classList.toggle('on',v))}
+document.querySelectorAll('[data-key]').forEach(b=>{let k=b.dataset.key;b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture(e.pointerId);setKey(k,true)});['pointerup','pointercancel','lostpointercapture'].forEach(ev=>b.addEventListener(ev,()=>setKey(k,false)))});
+addEventListener('keydown',e=>{let k=e.key.toLowerCase();if(k==='arrowleft'||k==='a')keys.left=true;if(k==='arrowright'||k==='d')keys.right=true;if(k==='arrowup'||k==='w')keys.gas=true;if(k==='arrowdown'||k==='s'||k===' ')keys.brake=true});
+addEventListener('keyup',e=>{let k=e.key.toLowerCase();if(k==='arrowleft'||k==='a')keys.left=false;if(k==='arrowright'||k==='d')keys.right=false;if(k==='arrowup'||k==='w')keys.gas=false;if(k==='arrowdown'||k==='s'||k===' ')keys.brake=false});
+const wheelEl=document.getElementById('steerWheel');let wheelPointer=null,wheelStart=0;
+wheelEl.addEventListener('pointerdown',e=>{wheelPointer=e.pointerId;wheelStart=e.clientX;wheelEl.setPointerCapture(e.pointerId)});
+wheelEl.addEventListener('pointermove',e=>{if(wheelPointer!==e.pointerId)return;keys.left=e.clientX<wheelStart-12;keys.right=e.clientX>wheelStart+12});
+wheelEl.addEventListener('pointerup',()=>{wheelPointer=null;keys.left=keys.right=false});
+function crash(){if(performance.now()-lastCrash<900)return;lastCrash=performance.now();damage=Math.min(100,damage+12+Math.random()*9);speed*=.48;body.scale.x=Math.max(.82,1-damage*.0015);document.getElementById('damage').textContent='Vauriot: '+Math.round(damage)+'%';}
+function update(dt){
+ const gas=keys.gas?1:0,brake=keys.brake?1:0;
+ speed+=gas*23*dt;speed-=brake*34*dt;speed-=speed*(.45*dt);speed=Math.max(-8,Math.min(58,speed));
+ let turn=(keys.left?-1:0)+(keys.right?1:0);steer+=(turn-steer)*Math.min(1,dt*7);
+ yaw-=steer*(.8+Math.abs(speed)*.025)*dt*Math.sign(speed||1);
+ const forward=new THREE.Vector3(Math.sin(yaw),0,Math.cos(yaw));
+ pos.addScaledVector(forward,speed*dt);
+ car.position.set(pos.x,0,pos.z);car.rotation.y=yaw;
+ wheels.forEach((w,i)=>{w.rotation.x+=speed*dt*2.4;if(i<2)w.rotation.y=steer*.42});
+ // road edge and building collisions
+ if(Math.abs(pos.x)>8.1){if(Math.abs(pos.x)>9.2){pos.x=Math.sign(pos.x)*9.2;crash()}speed*=.985}
+ if(Math.abs(pos.x)>10.5){pos.x=Math.sign(pos.x)*10.5;crash()}
+ // Buildings are obstacles
+ for(const b of buildings){if(Math.abs(pos.z-b.position.z)<b.geometry.parameters.depth/2+2.2 && Math.abs(pos.x-b.position.x)<b.geometry.parameters.width/2+1.1){pos.x-=Math.sign(pos.x)*.5;speed*=-.22;crash();break}}
+ if(Math.abs(speed)>17&&Math.abs(steer)>.45){smokeClock+=dt;if(smokeClock>.08){smokeClock=0;let s=smokes.find(x=>!x.visible)||smokes[0];s.visible=true;s.position.set(pos.x-forward.x*2, .5,pos.z-forward.z*2);s.userData.life=1.1;s.scale.setScalar(.7+Math.random()*.6)}}
+ smokes.forEach(s=>{if(s.visible){s.userData.life-=dt;s.position.y+=dt*.7;s.scale.multiplyScalar(1+dt*.8);s.material.opacity=Math.max(0,s.userData.life*.35);if(s.userData.life<=0)s.visible=false}});
+ camera.position.lerp(new THREE.Vector3(pos.x-forward.x*8,5.5,pos.z-forward.z*8),Math.min(1,dt*4));camera.lookAt(pos.x,1.1,pos.z+forward.z*5);
+ document.getElementById('speed').innerHTML=Math.round(Math.abs(speed)*3.6)+' <small>KM/H</small>';
 }
-
-function accepted(input,answer){
-let v=clean(input),a=clean(answer);
-if(v===a)return true;
-if(aliases[v] && clean(aliases[v])===a)return true;
-if(aliases[a] && clean(aliases[a])===v)return true;
-return false;
-}
-
-function startGame(){
-clearInterval(timer);
-let copy=[...questions];
-roundQuestions=[];
-while(roundQuestions.length<7){
-let i=Math.floor(Math.random()*copy.length);
-roundQuestions.push(copy.splice(i,1)[0]);
-}
-current=0;score=0;results=[];
-document.getElementById("score").textContent=0;
-updateMap();
-show("playing");
-showQuestion();
-}
-
-function showQuestion(){
-clearInterval(timer);
-let q=roundQuestions[current];
-answered=[];
-time=25;
-document.getElementById("round").textContent=current+1;
-document.getElementById("timer").textContent=time;
-document.getElementById("category").textContent=q[0].toUpperCase();
-document.getElementById("question").textContent=q[1];
-document.getElementById("answer").value="";
-document.getElementById("feedback").textContent="";
-document.getElementById("answerlist").innerHTML="";
-document.getElementById("answer").focus();
-timer=setInterval(()=>{
-time--;
-document.getElementById("timer").textContent=time;
-if(time<=0)endQuestion();
-},1000);
-}
-
-function getAnswers(){
-let q=roundQuestions[current];
-if(q[0]==="Eläimet"||q[0]==="Viholliset"||q[0]==="Nether"||q[0]==="Työkalut")
-return pools[q[0]];
-return data[q[2]];
-}
-
-function submitAnswer(){
-let input=document.getElementById("answer");
-let val=input.value.trim();
-if(!val)return;
-let list=getAnswers();
-let found=list.find(x=>accepted(val,x));
-if(!found){
-document.getElementById("feedback").textContent="Väärä vastaus tai sitä ei löydy listasta!";
-input.select();return;
-}
-if(answered.some(x=>clean(x.name)===clean(found))){
-document.getElementById("feedback").textContent="Olet jo vastannut tämän!";
-input.select();return;
-}
-let index=list.indexOf(found);
-let rarity=index/list.length;
-let points=rarity>.85?20:rarity>.65?15:rarity>.35?10:5;
-answered.push({name:found,points});
-score+=points;
-document.getElementById("score").textContent=score;
-document.getElementById("feedback").textContent="OIKEIN! +"+points+" pistettä";
-let tag=document.createElement("span");
-tag.className="answer";
-tag.textContent=found+" +"+points;
-document.getElementById("answerlist").appendChild(tag);
-input.value="";
-input.focus();
-}
-
-document.getElementById("answer").addEventListener("keydown",e=>{
-if(e.key==="Enter")submitAnswer();
-});
-
-function endQuestion(){
-clearInterval(timer);
-results.push({
-question:roundQuestions[current][1],
-answers:answered.slice(),
-score:answered.reduce((n,a)=>n+a.points,0)
-});
-current++;
-if(current<7)showQuestion();
-else finish();
-}
-
-function updateMap(){
-let steps=Math.min(20,Math.floor(score/10));
-document.getElementById("steps").textContent=steps+" / 20 askelta";
-document.getElementById("player").style.top=(10+steps*6.25)+"px";
-}
-
-function finish(){
-clearInterval(timer);
-show("ending");
-document.getElementById("finalscore").textContent="Sait yhteensä "+score+" pistettä!";
-document.getElementById("finalmessage").textContent=
-score>=500?"Uskomaton Minecraft-tietäjä!":
-score>=250?"Todella hyvä kierros!":
-score>=100?"Hyvä yritys!":"Harjoittele vielä ja yritä uudestaan!";
-let html="";
-results.forEach((r,i)=>{
-html+=`<div class="result"><b>${i+1}. ${r.question}</b><br>${r.score} pistettä<br>${r.answers.map(a=>a.name+" (+"+a.points+")").join(", ")||"Ei vastauksia"}</div>`;
-});
-document.getElementById("resultslist").innerHTML=html;
-}
+let prev=performance.now();function loop(t){let dt=Math.min(.04,(t-prev)/1000);prev=t;update(dt);renderer.render(scene,camera);requestAnimationFrame(loop)}requestAnimationFrame(loop);
+function resize(){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)}addEventListener('resize',resize);
+document.getElementById('settings').onclick=()=>document.getElementById('modal').style.display='grid';
+document.getElementById('close').onclick=()=>document.getElementById('modal').style.display='none';
+document.getElementById('steering').onchange=e=>{wheelMode=e.target.value==='wheel';wheelEl.style.display=wheelMode?'block':'none';document.querySelectorAll('[data-key="left"],[data-key="right"]').forEach(b=>b.style.display=wheelMode?'none':'block')};
+document.getElementById('quality').onchange=e=>{quality=e.target.value;renderer.setPixelRatio(quality==='high'?Math.min(devicePixelRatio,1.7):1);sun.shadow.mapSize.set(quality==='high'?1024:256,quality==='high'?1024:256);sun.shadow.needsUpdate=true};
+})();
 </script>
-</body>
-</html>
-
+</body></html>
